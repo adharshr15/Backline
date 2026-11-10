@@ -107,8 +107,8 @@ export type SeedPlan = {
   conversations: SeedConversation[]; participants: SeedParticipant[]; messages: SeedMessage[];
 };
 
-/** mulberry32 -- tiny, fast, and good enough for test data. */
-const makeRng = (seed: number) => {
+/** mulberry32 -- tiny, fast, and good enough for test data. Shared with research.ts. */
+export const makeRng = (seed: number) => {
   let a = seed >>> 0;
   const next = () => {
     a = (a + 0x6d2b79f5) >>> 0;

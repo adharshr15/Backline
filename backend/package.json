@@ -21,7 +21,9 @@
     "hooks:install": "node scripts/install-hooks.mjs",
     "dev": "tsx src/index.ts",
     "migrate": "node scripts/migrate.cjs",
-    "seed:test": "tsx scripts/seed-test-data.ts"
+    "seed:test": "tsx scripts/seed-test-data.ts",
+    "research:db": "node scripts/migrate-test-db.mjs .env.research",
+    "seed:research": "tsx scripts/seed-research.ts"
   },
   "keywords": [],
   "author": "",

@@ -325,6 +325,29 @@ describe("GET /explore", () => {
         followerType: "user",
       });
     });
+
+    it("keeps the scene discoverable when only a sub-scene is followed", async () => {
+      // Following "Dallas Hardcore" must not hide Dallas itself: the facet is a
+      // narrower interest, not a substitute for the city.
+      await request(app).post("/scenes/follow").set(auth(alice.token)).send({
+        sceneId: dallasId,
+        genre: "hardcore",
+        followerId: alice.id,
+        followerType: "user",
+      });
+
+      const res = await explore(alice);
+      const scenes = section(res.body, "scenes_for_you");
+      const slugs = scenes ? scenes.items.map((i: any) => i.slug) : [];
+      expect(slugs).toContain("dallas-tx");
+
+      await request(app).delete("/scenes/follow").set(auth(alice.token)).send({
+        sceneId: dallasId,
+        genre: "hardcore",
+        followerId: alice.id,
+        followerType: "user",
+      });
+    });
   });
 
   describe("location resolution", () => {
@@ -486,6 +509,7 @@ describe("GET /explore", () => {
           name: "Gaze Band",
           subtitle: "Gaze at the Room",
           mediaType: "PHOTO",
+          mediaCount: 1,
         });
         expect(item.url).toMatch(/^\/uploads\//);
       });

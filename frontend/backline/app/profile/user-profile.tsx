@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { toCountryName } from '@/utils/location';
 import { useAuth, type User } from '@/context/AuthContext'
 import { BASE_URL } from '@/services/api';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
@@ -26,7 +25,7 @@ import { useTabHref } from '@/hooks/use-tab-href';
 import ProfileShowsSection from '@/components/profile/shows-poster-section';
 import { renderBioWithLinks } from '../(tabs)/profile';
 import { profileStyles } from '../(tabs)/profile';
-import CraftChips from '@/components/profile/craft-chips';
+import SpecialtyMeta from '@/components/profile/specialty-meta';
 import {
     getUserCrafts, getCraftRecommendations, recommendationsByCraft, CraftRecommendation,
 } from '@/services/user.service';
@@ -153,9 +152,12 @@ export function UserProfile() {
                             </ThemedText>
                         </TouchableOpacity>
                         <View style={{ width: AVATAR_SIZE }} />
-                        <ThemedText style={[profileStyles.metaText, { width: sideWidth }]}>
-                            {toCountryName(user?.country ?? '')}
-                        </ThemedText>
+                        <SpecialtyMeta
+                            crafts={crafts}
+                            recommendations={recommendations}
+                            width={sideWidth}
+                            personName={activeProfile.name}
+                        />
                     </View>
 
                     {/* name */}
@@ -173,8 +175,6 @@ export function UserProfile() {
                             {renderBioWithLinks(activeProfile.bio, setWebViewUrl)}
                         </View>
                     ) : null}
-
-                    <CraftChips crafts={crafts} recommendations={recommendations} />
 
                     {/* action buttons */}
                     <View style={profileStyles.actionRow}>

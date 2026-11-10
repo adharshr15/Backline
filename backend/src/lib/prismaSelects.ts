@@ -57,6 +57,12 @@ export const flattenGenres = <T extends { genres: { genre: { slug: string; name:
   band: T,
 ) => ({ ...band, genres: band.genres.map(g => g.genre) });
 
+/** A post's carousel slides, in order. Slide 0 is also the post's own url/type (the cover). */
+export const postMediaSelect = {
+  select: { id: true, url: true, type: true, position: true },
+  orderBy: { position: "asc" },
+} as const;
+
 /** Minimal shape for avatars and name chips in lists. */
 export const profileSummarySelect = {
   id: true,

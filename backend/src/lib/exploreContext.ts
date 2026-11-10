@@ -195,6 +195,10 @@ export const resolveExploreContext = async (req: AuthRequest): Promise<ExploreCo
     : null;
 
   // ---- Followed scenes and top genres ---------------------------------
+  // Whole-scene follows only. A sub-scene follow ("Austin Hardcore") is
+  // deliberately not folded in: these ids are consumed as whole scenes by
+  // explorePosts' pool 3 and by the "Scenes to Follow" exclusion, so adding them
+  // would widen the pool to all of Austin and hide Austin from discovery.
   const followedScenes = await prisma.sceneFollow.findMany({
     where: { followerId: profileId, followerType: profileType },
     select: { sceneId: true },

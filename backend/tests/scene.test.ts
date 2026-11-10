@@ -666,6 +666,28 @@ describe("scene read endpoints", () => {
 
         await clearFollows();
       });
+
+      it("excludes sub-scene followers", async () => {
+        // Following "Houston Hardcore" is not following Houston.
+        await clearFollows();
+        await prisma.subSceneFollow.deleteMany({});
+
+        await request(app)
+          .post("/scenes/follow")
+          .set(auth(alice.token))
+          .send({ sceneId: houstonId, followerId: alice.id, followerType: "user" });
+        await request(app)
+          .post("/scenes/follow")
+          .set(auth(alice.token))
+          .send({ sceneId: houstonId, genre: "hardcore", followerId: alice.id, followerType: "user" });
+
+        const res = await request(app).get("/scenes/houston-tx");
+        expect(res.body.counts.followers).toBe(1);
+        expect(res.body.topGenres.find((g: any) => g.slug === "hardcore").followers).toBe(1);
+
+        await clearFollows();
+        await prisma.subSceneFollow.deleteMany({});
+      });
     });
   });
 

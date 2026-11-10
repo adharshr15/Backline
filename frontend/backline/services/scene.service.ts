@@ -26,6 +26,16 @@ export interface SceneFollow {
     scene?: SceneRef;
 }
 
+/** A followed sub-scene: "Austin Hardcore", independent of the Austin scene. */
+export interface SubSceneFollow {
+    id: string;
+    followerId: string;
+    followerType: string;
+    createdAt: string;
+    scene: SceneRef;
+    genre: { slug: string; name: string };
+}
+
 export interface SceneCity {
     city: string;
     state: string;
@@ -54,6 +64,8 @@ export interface SceneTopGenre {
     slug: string;
     name: string;
     bandCount: number;
+    /** Followers of this facet alone; not counted in the scene's own followers. */
+    followers?: number;
     // The facet's own avatar and banner ("Houston Shoegaze"), picked like the scene's.
     imageUrl?: string | null;
     headerImageUrl?: string | null;
@@ -149,30 +161,56 @@ export const getSceneCities = async (): Promise<SceneCity[]> => {
     return res.data;
 };
 
+// `genre` is optional and trailing on these three: passing it acts on the
+// sub-scene ("austin-tx" + "hardcore") instead of the whole scene, and every
+// shipped call site keeps working untouched.
+
 export const followSceneBySlug = async (
     slug: string,
     followerId: string,
-    followerType: FollowerType
+    followerType: FollowerType,
+    genre?: string
 ): Promise<void> => {
-    await api.post('/scenes/follow', { slug, followerId, followerType });
+    await api.post('/scenes/follow', { slug, followerId, followerType, ...(genre ? { genre } : {}) });
 };
 
 export const unfollowSceneBySlug = async (
     slug: string,
     followerId: string,
-    followerType: FollowerType
+    followerType: FollowerType,
+    genre?: string
 ): Promise<void> => {
-    await api.delete('/scenes/follow', { data: { slug, followerId, followerType } });
+    await api.delete('/scenes/follow', {
+        data: { slug, followerId, followerType, ...(genre ? { genre } : {}) },
+    });
 };
 
 /** One request instead of fetching the whole follow list and scanning it. */
 export const getSceneFollowState = async (
     slug: string,
     followerId: string,
-    followerType: FollowerType
+    followerType: FollowerType,
+    genre?: string
 ): Promise<boolean> => {
-    const res = await api.get(`/scenes/${slug}/following`, { params: { followerId, followerType } });
+    const res = await api.get(`/scenes/${slug}/following`, {
+        params: { followerId, followerType, ...(genre ? { genre } : {}) },
+    });
     return res.data?.isFollowing === true;
+};
+
+/**
+ * Followed sub-scenes. A separate endpoint from getFollowedScenes on purpose:
+ * that one feeds the location pickers, which key on city and would see
+ * duplicates if facets were mixed in.
+ */
+export const getFollowedSubScenes = async (
+    followerId: string,
+    followerType: FollowerType
+): Promise<SubSceneFollow[]> => {
+    const res = await api.get('/scenes/following/sub-scenes', {
+        params: { followerId, followerType },
+    });
+    return res.data;
 };
 
 // ---- Scene discovery and detail -----------------------------------------

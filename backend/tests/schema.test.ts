@@ -222,7 +222,7 @@ describe("explore schema", () => {
       expect(follow.sceneId).toBe(sceneId);
     });
 
-    it("allows one follow per (follower, scene)", async () => {
+    it("allows one whole-scene follow per (follower, scene)", async () => {
       const sceneId = await createScene({ city: "Tyler", state: "TX", slug: "tyler-tx" });
       await prisma.sceneFollow.create({
         data: { followerId: alice.id, followerType: "user", sceneId },
@@ -236,12 +236,89 @@ describe("explore schema", () => {
     });
   });
 
+  describe("SubSceneFollow", () => {
+    // Following "Austin Hardcore" is its own row, keyed by scene *and* genre, so
+    // it neither collides with nor implies the whole-scene follow.
+    const facetGenre = async (slug: string) => {
+      const existing = await prisma.genre.findUnique({ where: { slug } });
+      return existing?.id ?? (await prisma.genre.create({ data: { slug, name: slug } })).id;
+    };
+
+    it("resolves its scene and genre through the relations", async () => {
+      const sceneId = await createScene({ city: "Odessa", state: "TX", slug: "odessa-tx" });
+      const genreId = await facetGenre("facet-hardcore");
+
+      const follow = await prisma.subSceneFollow.create({
+        data: { followerId: alice.id, followerType: "user", sceneId, genreId },
+        include: {
+          scene: { select: { slug: true } },
+          genre: { select: { slug: true } },
+        },
+      });
+
+      expect(follow.scene.slug).toBe("odessa-tx");
+      expect(follow.genre.slug).toBe("facet-hardcore");
+    });
+
+    it("allows one follow per (follower, scene, genre)", async () => {
+      const sceneId = await createScene({ city: "Midland", state: "TX", slug: "midland-tx" });
+      const genreId = await facetGenre("facet-punk");
+
+      await prisma.subSceneFollow.create({
+        data: { followerId: alice.id, followerType: "user", sceneId, genreId },
+      });
+
+      await expect(
+        prisma.subSceneFollow.create({
+          data: { followerId: alice.id, followerType: "user", sceneId, genreId },
+        }),
+      ).rejects.toThrow();
+    });
+
+    it("allows two genres of the same scene", async () => {
+      const sceneId = await createScene({ city: "Laredo", state: "TX", slug: "laredo-tx" });
+
+      await prisma.subSceneFollow.create({
+        data: {
+          followerId: alice.id, followerType: "user", sceneId,
+          genreId: await facetGenre("facet-emo"),
+        },
+      });
+      await prisma.subSceneFollow.create({
+        data: {
+          followerId: alice.id, followerType: "user", sceneId,
+          genreId: await facetGenre("facet-ska"),
+        },
+      });
+
+      expect(await prisma.subSceneFollow.count({ where: { sceneId } })).toBe(2);
+    });
+
+    it("coexists with a whole-scene follow of the same scene", async () => {
+      const sceneId = await createScene({ city: "Abilene", state: "TX", slug: "abilene-tx" });
+
+      await prisma.sceneFollow.create({
+        data: { followerId: alice.id, followerType: "user", sceneId },
+      });
+      await prisma.subSceneFollow.create({
+        data: {
+          followerId: alice.id, followerType: "user", sceneId,
+          genreId: await facetGenre("facet-metal"),
+        },
+      });
+
+      expect(await prisma.sceneFollow.count({ where: { sceneId } })).toBe(1);
+      expect(await prisma.subSceneFollow.count({ where: { sceneId } })).toBe(1);
+    });
+  });
+
   describe("resetDatabase", () => {
     it("clears the new tables so suites do not leak rows", async () => {
       await resetDatabase();
 
       expect(await prisma.scene.count()).toBe(0);
       expect(await prisma.genre.count()).toBe(0);
+      expect(await prisma.subSceneFollow.count()).toBe(0);
       expect(await prisma.bandGenre.count()).toBe(0);
       expect(await prisma.userCraft.count()).toBe(0);
 

@@ -11,7 +11,7 @@ import {
     countsForScenes,
     type SceneCounts,
 } from "../lib/scenes";
-import { resolveGenreIds } from "../lib/genres";
+import { resolveGenreIds, resolveGenreSlug } from "../lib/genres";
 import { imagesForScene, imagesForScenes } from "../lib/sceneImages";
 import { Craft } from "../../generated/prisma/enums";
 import {
@@ -61,19 +61,42 @@ const sceneRef = (s: { id: string; slug: string; name: string; city: string; sta
     state: s.state,
 });
 
+/** Compact genre reference returned alongside a sub-scene follow/unfollow. */
+const subSceneRef = (g: { slug: string; name: string }) => ({ slug: g.slug, name: g.name });
+
+/**
+ * The optional `genre` field of a follow body. Absent, null and "" all mean "the
+ * whole scene"; anything that is not a string is a malformed request rather than
+ * a silent whole-scene follow.
+ */
+const parseGenreField = (raw: unknown): { ok: true; slug?: string } | { ok: false } => {
+    if (raw === undefined || raw === null || raw === "") return { ok: true };
+    if (typeof raw !== "string") return { ok: false };
+    const slug = raw.trim().toLowerCase();
+    return slug ? { ok: true, slug } : { ok: true };
+};
+
 export const followScene = async (req: AuthRequest, res: Response) => {
     try {
         const userId = req.user?.userId as string;
         if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-        const { sceneId, slug, city, state, country, followerId, followerType } = req.body as {
+        const { sceneId, slug, city, state, country, genre, followerId, followerType } = req.body as {
             sceneId?: string; slug?: string;
             city?: string; state?: string; country?: string;
+            genre?: unknown;
             followerId: string; followerType: string;
         };
 
         if (!sceneId && !slug && !(city && state)) {
             return res.status(400).json({ error: "sceneId, slug, or city and state are required" });
+        }
+
+        // `genre` names a sub-scene ("Austin Hardcore"). Shape is checked before
+        // authorization; whether the genre exists is checked after it.
+        const facetField = parseGenreField(genre);
+        if (!facetField.ok) {
+            return res.status(400).json({ error: "genre must be a genre slug" });
         }
 
         // Authorization before any write, and before creating a scene as a side
@@ -96,20 +119,51 @@ export const followScene = async (req: AuthRequest, res: Response) => {
 
         if (!scene) return res.status(404).json({ error: "Not found" });
 
-        await prisma.sceneFollow.upsert({
-            where: {
-                followerId_followerType_sceneId: { followerId, followerType, sceneId: scene.id },
-            },
-            create: {
-                sceneId: scene.id,
-                followerId,
-                followerType,
-            },
-            update: {},
-        });
+        // After authorization, so a caller who may not act as this profile cannot
+        // probe the taxonomy either. Deliberately not checked: that the genre is
+        // one of this scene's topGenres -- gating on derived data would make
+        // unfollow 404 the day a band retags itself.
+        let facet = null;
+        if (facetField.slug) {
+            facet = await resolveGenreSlug(facetField.slug);
+            if (!facet) return res.status(404).json({ error: "Not found" });
+        }
+
+        if (facet) {
+            await prisma.subSceneFollow.upsert({
+                where: {
+                    followerId_followerType_sceneId_genreId: {
+                        followerId, followerType, sceneId: scene.id, genreId: facet.id,
+                    },
+                },
+                create: {
+                    sceneId: scene.id,
+                    genreId: facet.id,
+                    followerId,
+                    followerType,
+                },
+                update: {},
+            });
+        } else {
+            await prisma.sceneFollow.upsert({
+                where: {
+                    followerId_followerType_sceneId: { followerId, followerType, sceneId: scene.id },
+                },
+                create: {
+                    sceneId: scene.id,
+                    followerId,
+                    followerType,
+                },
+                update: {},
+            });
+        }
 
         // `scene` is additive -- the shipped client reads only the status.
-        res.json({ success: true, scene: sceneRef(scene) });
+        res.json({
+            success: true,
+            scene: sceneRef(scene),
+            ...(facet ? { genre: subSceneRef(facet) } : {}),
+        });
     } catch (error: any) {
         fail(res, error, "scene");
     }
@@ -120,14 +174,20 @@ export const unfollowScene = async (req: AuthRequest, res: Response) => {
         const userId = req.user?.userId as string;
         if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-        const { sceneId, slug, city, state, followerId, followerType } = req.body as {
+        const { sceneId, slug, city, state, genre, followerId, followerType } = req.body as {
             sceneId?: string; slug?: string;
             city?: string; state?: string;
+            genre?: unknown;
             followerId: string; followerType: string;
         };
 
         if (!sceneId && !slug && !(city && state)) {
             return res.status(400).json({ error: "sceneId, slug, or city and state are required" });
+        }
+
+        const facetField = parseGenreField(genre);
+        if (!facetField.ok) {
+            return res.status(400).json({ error: "genre must be a genre slug" });
         }
 
         // The inverse of follow needs the same check. Missing inverse checks have
@@ -149,11 +209,29 @@ export const unfollowScene = async (req: AuthRequest, res: Response) => {
 
         if (!scene) return res.status(404).json({ error: "Not found" });
 
-        await prisma.sceneFollow.deleteMany({
-            where: { followerId, followerType, sceneId: scene.id },
-        });
+        let facet = null;
+        if (facetField.slug) {
+            facet = await resolveGenreSlug(facetField.slug);
+            if (!facet) return res.status(404).json({ error: "Not found" });
+        }
 
-        res.json({ success: true, scene: sceneRef(scene) });
+        if (facet) {
+            await prisma.subSceneFollow.deleteMany({
+                where: { followerId, followerType, sceneId: scene.id, genreId: facet.id },
+            });
+        } else {
+            // Only the whole-scene row. Facet follows are independent: leaving
+            // Austin must not silently drop Austin Hardcore.
+            await prisma.sceneFollow.deleteMany({
+                where: { followerId, followerType, sceneId: scene.id },
+            });
+        }
+
+        res.json({
+            success: true,
+            scene: sceneRef(scene),
+            ...(facet ? { genre: subSceneRef(facet) } : {}),
+        });
     } catch (error: any) {
         fail(res, error, "scene");
     }
@@ -224,6 +302,60 @@ export const getFollowedScenes = async (req: Request, res: Response) => {
 };
 
 /**
+ * GET /scenes/following/sub-scenes?followerId=&followerType=
+ *
+ * Deliberately not folded into GET /scenes/following. That endpoint returns a bare
+ * array the shipped location pickers flatten to city/state and the home subheader
+ * counts, so adding facet rows there would duplicate cities and inflate the count.
+ * A distinct route cannot leak into them.
+ */
+export const getFollowedSubScenes = async (req: Request, res: Response) => {
+    try {
+        const { followerId, followerType } = req.query as Record<string, string>;
+        if (!followerId || !followerType) {
+            return res.status(400).json({ error: "followerId and followerType required" });
+        }
+
+        const limit = clampLimit(req.query.limit, 100, 200);
+
+        const rows = await prisma.subSceneFollow.findMany({
+            where: { followerId, followerType },
+            orderBy: { createdAt: "asc" },
+            take: limit,
+            select: {
+                id: true,
+                followerId: true,
+                followerType: true,
+                createdAt: true,
+                scene: {
+                    select: {
+                        id: true,
+                        slug: true,
+                        name: true,
+                        city: true,
+                        state: true,
+                        country: true,
+                        imageUrl: true,
+                    },
+                },
+                genre: { select: { slug: true, name: true } },
+            },
+        });
+
+        const images = await imagesForScenes(rows.map(r => r.scene));
+
+        res.json(
+            rows.map(r => ({
+                ...r,
+                scene: { ...r.scene, imageUrl: images.get(r.scene.id)!.imageUrl },
+            })),
+        );
+    } catch (error: any) {
+        fail(res, error, "scene");
+    }
+};
+
+/**
  * GET /scenes/:slug/following?followerId=&followerType=
  *
  * A direct "am I following this?" check, so the frontend can stop fetching the
@@ -238,6 +370,20 @@ export const getSceneFollowState = async (req: Request, res: Response) => {
 
         const scene = await sceneBySlug(req.params.slug as string);
         if (!scene) return res.status(404).json({ error: "Not found" });
+
+        // ?genre= asks about a sub-scene ("Austin Hardcore") instead. The
+        // genre-less response is unchanged, byte for byte.
+        const genreToken = parseText(req.query.genre);
+        if (genreToken) {
+            const facet = await resolveGenreSlug(genreToken);
+            if (!facet) return res.status(404).json({ error: "Not found" });
+
+            const facetFollow = await prisma.subSceneFollow.findFirst({
+                where: { followerId, followerType, sceneId: scene.id, genreId: facet.id },
+                select: { id: true },
+            });
+            return res.json({ isFollowing: facetFollow !== null });
+        }
 
         const follow = await prisma.sceneFollow.findFirst({
             where: { followerId, followerType, sceneId: scene.id },
@@ -410,14 +556,22 @@ const sceneDetail = async (scene: { id: string }) => {
     ]);
 
     const genreIds = topGenreRows.map(g => g.genreId);
-    const [genres, images] = await Promise.all([
+    const [genres, images, facetFollows] = await Promise.all([
         prisma.genre.findMany({
             where: { id: { in: genreIds } },
             select: { id: true, slug: true, name: true },
         }),
         imagesForScene(full, genreIds),
+        // Per-facet follower counts. counts.followers above stays whole-scene
+        // follows only -- following "Austin Hardcore" is not following Austin.
+        prisma.subSceneFollow.groupBy({
+            by: ["genreId"],
+            where: { sceneId: full.id, genreId: { in: genreIds } },
+            _count: { _all: true },
+        }),
     ]);
     const genreById = new Map(genres.map(g => [g.id, g]));
+    const followersByGenre = new Map(facetFollows.map(f => [f.genreId, f._count._all]));
 
     return {
         ...full,
@@ -430,7 +584,13 @@ const sceneDetail = async (scene: { id: string }) => {
         topGenres: topGenreRows.flatMap(row => {
             const g = genreById.get(row.genreId);
             return g
-                ? [{ slug: g.slug, name: g.name, bandCount: row._count._all, ...images.byGenre.get(g.id)! }]
+                ? [{
+                    slug: g.slug,
+                    name: g.name,
+                    bandCount: row._count._all,
+                    followers: followersByGenre.get(g.id) ?? 0,
+                    ...images.byGenre.get(g.id)!,
+                }]
                 : [];
         }),
     };

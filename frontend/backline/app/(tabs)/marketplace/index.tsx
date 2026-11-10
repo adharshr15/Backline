@@ -163,7 +163,14 @@ export default function MarketplaceScreen() {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]}>
-            <ThemedText style={styles.title}>Marketplace</ThemedText>
+            <View style={styles.titleRow}>
+                <ThemedText style={styles.title}>Marketplace</ThemedText>
+                {activeProfile && (
+                    <TouchableOpacity onPress={() => router.push(tabHref('saved-listings'))} hitSlop={8} activeOpacity={0.7}>
+                        <Ionicons name="heart-outline" size={24} color={textColor} />
+                    </TouchableOpacity>
+                )}
+            </View>
 
             {/* Search bar */}
             <View style={[styles.searchBar, { backgroundColor: isDark ? '#1e1e1e' : '#f0f0f0' }]}>
@@ -274,13 +281,18 @@ export default function MarketplaceScreen() {
 
 const styles = StyleSheet.create({
     container: { flex: 1 },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 8,
+        marginBottom: 16,
+        paddingHorizontal: 16,
+    },
     title: {
         fontSize: 28,
         fontFamily: Fonts?.rounded ?? 'normal',
         fontWeight: '700',
-        marginTop: 8,
-        marginBottom: 16,
-        paddingHorizontal: 16,
     },
     searchBar: {
         flexDirection: 'row',

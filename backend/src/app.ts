@@ -17,6 +17,8 @@ import exploreRoutes from './routes/explore.routes'
 import listingRoutes from './routes/listing.routes'
 import postRoutes from './routes/post.routes'
 import metricsRoutes from './routes/metrics.routes'
+import feedRoutes from './routes/feed.routes'
+import notificationRoutes from './routes/notification.routes'
 import { generalRateLimiter } from './middlewares/rateLimit.middleware'
 import { errorHandler, notFound } from './middlewares/error.middleware'
 import { requireEnv } from './lib/env'
@@ -49,6 +51,8 @@ app.use('/explore', exploreRoutes)
 app.use('/listings', listingRoutes)
 app.use('/posts', postRoutes)
 app.use('/metrics', metricsRoutes)
+app.use('/feed', feedRoutes)
+app.use('/notifications', notificationRoutes)
 
 app.use(notFound)
 app.use(errorHandler)

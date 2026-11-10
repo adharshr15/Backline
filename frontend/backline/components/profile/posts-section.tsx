@@ -41,7 +41,7 @@ export default function ProfilePostsSection({ posts, isOwner, onAddPost, onPostP
                 <View style={styles.grid}>
                     {posts.map(post => (
                         <View key={post.id} style={{ marginBottom: GAP, marginRight: GAP }}>
-                            <MediaTile post={post} size={tile} onPress={() => onPostPress(post)} />
+                            <MediaTile post={post} mediaCount={post._count?.media} size={tile} onPress={() => onPostPress(post)} />
                         </View>
                     ))}
                 </View>

@@ -48,6 +48,7 @@ export interface ExploreItem {
     // Posts: name/profileImageUrl are the owner's, subtitle is the caption.
     url?: string;
     mediaType?: 'PHOTO' | 'VIDEO';
+    mediaCount?: number;
     showId?: string | null;
 }
 

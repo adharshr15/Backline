@@ -51,9 +51,7 @@ export const getProfileMetrics = async (req: Request, res: Response) => {
                         rsvpUsers: true,
                         rsvpBands: true,
                         rsvpVenues: true,
-                        repostedByUsers: true,
-                        repostedByBands: true,
-                        repostedByVenues: true,
+                        reposts: true,
                     },
                 },
             },
@@ -65,7 +63,7 @@ export const getProfileMetrics = async (req: Request, res: Response) => {
 
         for (const s of hostedShows) {
             const rsvps = s._count.rsvpUsers + s._count.rsvpBands + s._count.rsvpVenues;
-            const reposts = s._count.repostedByUsers + s._count.repostedByBands + s._count.repostedByVenues;
+            const reposts = s._count.reposts;
             totalRsvps += rsvps;
             totalReposts += reposts;
             if (rsvps > 0 && (!topShow || rsvps > topShow.rsvpCount)) {
@@ -86,6 +84,7 @@ export const getProfileMetrics = async (req: Request, res: Response) => {
             likesReceived,
             listings,
             scenesFollowed,
+            subScenesFollowed,
         ] = await Promise.all([
             prisma.follow.count({ where: { [followeeCol(type)]: id } as any }),
             prisma.follow.count({ where: { [followerCol(type)]: id } as any }),
@@ -94,6 +93,8 @@ export const getProfileMetrics = async (req: Request, res: Response) => {
             prisma.postLike.count({ where: { post: { [ownerCol(type)]: id, deletedAt: null } } as any }),
             prisma.listing.count({ where: { [listingCol(type)]: id, deletedAt: null } as any }),
             prisma.sceneFollow.count({ where: { followerId: id, followerType: type } }),
+            // Facet follows are counted apart: scenesFollowed keeps its meaning.
+            prisma.subSceneFollow.count({ where: { followerId: id, followerType: type } }),
         ]);
 
         res.json({
@@ -107,6 +108,7 @@ export const getProfileMetrics = async (req: Request, res: Response) => {
             likesReceived,
             listings,
             scenesFollowed,
+            subScenesFollowed,
             topShow,
         });
     } catch (error: any) {

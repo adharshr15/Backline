@@ -35,6 +35,21 @@ export const resolveGenreIds = async (tokens: string[]): Promise<string[]> => {
   return genres.map(g => g.id);
 };
 
+/**
+ * Resolve one genre slug for a write path -- following "Austin Hardcore".
+ *
+ * Strict, like parseBandGenres and unlike resolveGenreIds: a filter may tolerate
+ * a typo and show nothing, but a follow that silently lands on the whole scene
+ * because the slug was misspelled is worse than an error.
+ *
+ * findFirst rather than findUnique: the isActive filter rules out a unique-where.
+ */
+export const resolveGenreSlug = async (slug: string) =>
+  prisma.genre.findFirst({
+    where: { slug: slug.trim().toLowerCase(), isActive: true },
+    select: { id: true, slug: true, name: true },
+  });
+
 /** A band carries at most this many genres; position 0 is the primary. */
 export const MAX_BAND_GENRES = 3;
 

@@ -42,6 +42,7 @@ const postSelect = (asOf: Date) =>
       select: {
         likes: { where: { createdAt: { lte: asOf } } },
         comments: { where: { createdAt: { lte: asOf }, deletedAt: null } },
+        media: true,
       },
     },
   }) as const;
@@ -177,6 +178,8 @@ export const toPostItem = ({ row }: RankedPost) => {
     profileImageUrl: owner?.profileImageUrl ?? null,
     url: row.url,
     mediaType: row.type,
+    // The grid only shows the cover; this drives its "multiple" badge.
+    mediaCount: row._count.media,
     showId: row.showId,
   };
 };

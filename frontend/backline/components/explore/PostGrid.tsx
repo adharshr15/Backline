@@ -28,6 +28,7 @@ export default function PostGrid({ items, onPress }: {
                             type: item.mediaType ?? 'PHOTO',
                             showId: item.showId ?? null,
                         }}
+                        mediaCount={item.mediaCount}
                         size={tile}
                         onPress={() => onPress(item)}
                     />

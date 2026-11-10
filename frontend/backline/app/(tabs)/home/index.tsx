@@ -1,17 +1,20 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { View, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { isConvUnread } from '@/utils/lastRead';
 import { ThemedText } from '@/components/themed-text';
+import { FeedPostCard } from '@/components/feed/feed-post-card';
+import { FeedShowCard } from '@/components/feed/feed-show-card';
 import { useAuth } from '@/context/AuthContext';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useTabHref } from '@/hooks/use-tab-href';
 import { Fonts } from '@/constants/theme';
-import { getFeedShows, Show } from '@/services/show.service';
+import { getHomeFeed, FeedItem, FeedPage, FeedProfileType } from '@/services/feed.service';
 import { getMyConversations, getMyInvites, ParticipantType } from '@/services/conversation.service';
-import { getFollowedScenes, SceneFollow } from '@/services/scene.service';
+import { getFollowedScenes } from '@/services/scene.service';
+import { getUnreadNotificationCount } from '@/services/notification.service';
 
 const TYPE_LABEL: Record<string, string> = {
     USER: 'User',
@@ -19,162 +22,188 @@ const TYPE_LABEL: Record<string, string> = {
     VENUE: 'Venue',
 };
 
-function formatDate(isoString: string) {
-    const d = new Date(isoString);
-    const month = d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-    const day = d.getDate();
-    const weekday = d.toLocaleString('en-US', { weekday: 'short' }).toUpperCase();
-    return { month, day, weekday };
-}
-
-function formatDoors(doorsString: string) {
-    if (!doorsString) return '';
-    if (doorsString.includes('T')) {
-        const d = new Date(doorsString);
-        return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    }
-    return doorsString;
-}
-
-type FeedShowCardProps = {
-    show: Show;
-    onPress: (show: Show) => void;
-    sceneTag?: string | null;
-};
-
-function getSceneTag(show: Show, scenes: SceneFollow[]): string | null {
-    const match = scenes.find(s =>
-        s.city.toLowerCase() === show.city.toLowerCase() &&
-        s.state.toLowerCase() === show.state.toLowerCase()
-    );
-    return match ? `${match.city} scene` : null;
-}
-
-function FeedShowCard({ show, onPress, sceneTag }: FeedShowCardProps) {
-    const borderColor = useThemeColor({}, 'text');
-    const { month, day, weekday } = formatDate(show.date);
-    const bandNames = show.bands.map(b => b.band.name).join(' · ');
-
-    return (
-        <TouchableOpacity style={[styles.card, { borderColor }]} onPress={() => onPress(show)} activeOpacity={0.7}>
-            <View style={styles.dateCol}>
-                <ThemedText style={styles.month}>{month}</ThemedText>
-                <ThemedText style={styles.day}>{day}</ThemedText>
-                <ThemedText style={styles.weekday}>{weekday}</ThemedText>
-            </View>
-
-            <View style={[styles.divider, { backgroundColor: borderColor }]} />
-
-            <View style={styles.infoCol}>
-                <ThemedText style={styles.venueName} numberOfLines={1}>
-                    {show.venue?.name ?? 'TBA'}
-                </ThemedText>
-                <ThemedText style={styles.location} numberOfLines={1}>
-                    {show.city}, {show.state}
-                </ThemedText>
-                {show.doors ? (
-                    <ThemedText style={styles.meta}>Doors {formatDoors(show.doors)}</ThemedText>
-                ) : null}
-                {bandNames ? (
-                    <ThemedText style={styles.bands} numberOfLines={1}>{bandNames}</ThemedText>
-                ) : null}
-                {sceneTag ? (
-                    <ThemedText style={styles.sceneTag}>{sceneTag}</ThemedText>
-                ) : null}
-            </View>
-        </TouchableOpacity>
-    );
-}
-
 export default function HomeScreen() {
     const router = useRouter();
     const tabHref = useTabHref();
     const { activeProfile } = useAuth();
     const bgColor = useThemeColor({}, 'background');
     const textColor = useThemeColor({}, 'text');
+    const iconColor = useThemeColor({}, 'icon');
 
-    const [shows, setShows] = useState<Show[]>([]);
+    const [items, setItems] = useState<FeedItem[]>([]);
+    const [cursor, setCursor] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const loadingMoreRef = useRef(false);
     const [hasUnread, setHasUnread] = useState(false);
-    const [followedScenes, setFollowedScenes] = useState<SceneFollow[]>([]);
+    const [hasUnreadNotifs, setHasUnreadNotifs] = useState(false);
+    const [sceneCount, setSceneCount] = useState(0);
 
-    const profileType =
-        activeProfile?.accountType === 'BAND' ? 'band' :
-        activeProfile?.accountType === 'VENUE' ? 'venue' : 'user';
+    const accountType = (
+        activeProfile?.accountType === 'BAND'  ? 'BAND' :
+        activeProfile?.accountType === 'VENUE' ? 'VENUE' : 'USER'
+    ) as ParticipantType;
+    const profileType = accountType.toLowerCase() as FeedProfileType;
+    const profileId = activeProfile?.id;
+    const profile = profileId ? { type: profileType, id: profileId } : undefined;
+    const viewer = profileId ? { type: accountType, id: profileId } : undefined;
 
-    const loadFeed = useCallback(() => {
-        if (!activeProfile) return;
+    // Switching profile starts a fresh feed. Reset during render, not in an effect:
+    // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+    const feedKey = profileId ? `${profileType}:${profileId}` : '';
+    const [loadedFor, setLoadedFor] = useState(feedKey);
+    if (loadedFor !== feedKey) {
+        setLoadedFor(feedKey);
+        setItems([]);
+        setCursor(null);
         setLoading(true);
-        getFeedShows(profileType, activeProfile.id)
-            .then(setShows)
+    }
+
+    const fetchFirstPage = useCallback(async (): Promise<FeedPage | null> => {
+        if (!profileId) return null;
+        getFollowedScenes(profileId, profileType).then(s => setSceneCount(s.length)).catch(() => {});
+        return getHomeFeed(profileType, profileId);
+    }, [profileId, profileType]);
+
+    const applyFirstPage = (page: FeedPage | null) => {
+        if (!page) return;
+        setItems(page.items);
+        setCursor(page.nextCursor);
+    };
+
+    // The feed loads per profile and on pull-to-refresh, not on every focus, so
+    // coming back from a post or show keeps the scroll position.
+    useEffect(() => {
+        let cancelled = false;
+        fetchFirstPage()
+            .then(page => { if (!cancelled) applyFirstPage(page); })
             .catch(console.error)
-            .finally(() => setLoading(false));
+            .finally(() => { if (!cancelled) setLoading(false); });
+        return () => { cancelled = true; };
+    }, [fetchFirstPage]);
 
-        getFollowedScenes(activeProfile.id, profileType).then(setFollowedScenes).catch(() => {});
-
-        const senderType = (
-            activeProfile.accountType === 'BAND'  ? 'BAND' :
-            activeProfile.accountType === 'VENUE' ? 'VENUE' : 'USER'
-        ) as ParticipantType;
-
-        // check for unread: any pending invites OR any conversation with unread messages
+    const checkUnread = useCallback(() => {
+        if (!profileId) return;
+        getUnreadNotificationCount(accountType, profileId)
+            .then(count => setHasUnreadNotifs(count > 0))
+            .catch(() => {});
+        // Unread: any pending invite, or any conversation with unread messages.
         Promise.all([
-            getMyInvites(senderType, activeProfile.id).catch(() => []),
-            getMyConversations(senderType, activeProfile.id).catch(() => []),
+            getMyInvites(accountType, profileId).catch(() => []),
+            getMyConversations(accountType, profileId).catch(() => []),
         ]).then(([invites, convs]) => {
             if (invites.length > 0) { setHasUnread(true); return; }
-            setHasUnread(convs.some(conv => isConvUnread(conv, senderType, activeProfile.id)));
+            setHasUnread(convs.some(conv => isConvUnread(conv, accountType, profileId)));
         });
-    }, [activeProfile?.id]);
+    }, [profileId, accountType]);
 
-    useFocusEffect(loadFeed);
+    useFocusEffect(checkUnread);
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+        try {
+            applyFirstPage(await fetchFirstPage());
+        } catch (e) {
+            console.error(e);
+        }
+        setRefreshing(false);
+    };
+
+    const loadMore = async () => {
+        if (!profileId || !cursor || loadingMoreRef.current) return;
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
+        try {
+            const page = await getHomeFeed(profileType, profileId, cursor);
+            setItems(prev => {
+                const seen = new Set(prev.map(i => i.key));
+                return [...prev, ...page.items.filter(i => !seen.has(i.key))];
+            });
+            setCursor(page.nextCursor);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            loadingMoreRef.current = false;
+            setLoadingMore(false);
+        }
+    };
+
+    const renderItem = ({ item }: { item: FeedItem }) =>
+        item.kind === 'POST'
+            ? <FeedPostCard post={item.post} reason={item.reason} viewer={viewer} />
+            : <FeedShowCard show={item.show} reason={item.reason} creator={item.creator} at={item.at} profile={profile} />;
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]} edges={['top']}>
             <View style={styles.headerRow}>
                 <View>
                     <ThemedText style={styles.title}>Following</ThemedText>
                     <ThemedText style={styles.sub}>
                         as {activeProfile?.name} ({TYPE_LABEL[activeProfile?.accountType ?? 'USER']})
-                        {followedScenes.length > 0 ? ` · ${followedScenes.length} scene${followedScenes.length !== 1 ? 's' : ''}` : ''}
+                        {sceneCount > 0 ? ` · ${sceneCount} scene${sceneCount !== 1 ? 's' : ''}` : ''}
                     </ThemedText>
                 </View>
-                <TouchableOpacity onPress={() => router.push(tabHref('messages'))} style={styles.dmBtn}>
-                    <Ionicons name="chatbubble-ellipses-outline" size={26} color={textColor} />
-                    {hasUnread && <View style={styles.unreadDot} />}
-                </TouchableOpacity>
+                <View style={styles.headerIcons}>
+                    <TouchableOpacity onPress={() => router.push(tabHref('notifications'))} style={styles.dmBtn}>
+                        <Ionicons name="notifications-outline" size={26} color={textColor} />
+                        {hasUnreadNotifs && <View style={styles.unreadDot} />}
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => router.push(tabHref('messages'))} style={styles.dmBtn}>
+                        <Ionicons name="chatbubble-ellipses-outline" size={26} color={textColor} />
+                        {hasUnread && <View style={styles.unreadDot} />}
+                    </TouchableOpacity>
+                </View>
             </View>
 
             {loading && <ActivityIndicator style={{ marginTop: 32 }} />}
 
-            {!loading && shows.length === 0 && (
-                <ThemedText style={styles.empty}>No shows from followed accounts yet.</ThemedText>
-            )}
-
             <FlatList
-                data={shows}
-                keyExtractor={item => item.id}
-                contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
-                renderItem={({ item }) => (
-                    <FeedShowCard
-                        show={item}
-                        onPress={(show) => router.push({ pathname: tabHref('show'), params: { id: show.id } })}
-                        sceneTag={getSceneTag(item, followedScenes)}
-                    />
+                data={items}
+                keyExtractor={item => item.key}
+                renderItem={renderItem}
+                ItemSeparatorComponent={() => (
+                    <View style={[styles.separator, { backgroundColor: iconColor + '33' }]} />
                 )}
+                onEndReached={loadMore}
+                onEndReachedThreshold={0.6}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={textColor} />}
+                ListEmptyComponent={!loading ? (
+                    <View style={styles.emptyWrap}>
+                        <ThemedText style={styles.empty}>
+                            Follow bands, venues and scenes to fill your feed.
+                        </ThemedText>
+                        <TouchableOpacity
+                            style={[styles.emptyBtn, { borderColor: textColor }]}
+                            onPress={() => router.navigate('/explore' as any)}
+                        >
+                            <ThemedText style={styles.emptyBtnText}>Explore</ThemedText>
+                        </TouchableOpacity>
+                    </View>
+                ) : null}
+                ListFooterComponent={
+                    loadingMore ? <ActivityIndicator style={{ marginVertical: 24 }} /> :
+                    items.length > 0 && !cursor ? (
+                        <ThemedText style={styles.caughtUp}>You&apos;re all caught up</ThemedText>
+                    ) : null
+                }
+                contentContainerStyle={{ paddingBottom: 32 }}
+                showsVerticalScrollIndicator={false}
             />
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, paddingHorizontal: 16 },
+    container: { flex: 1 },
     headerRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         justifyContent: 'space-between',
+        paddingHorizontal: 16,
         marginBottom: 0,
     },
+    headerIcons: { flexDirection: 'row', gap: 10 },
     dmBtn: { paddingTop: 10, paddingLeft: 8 },
     unreadDot: {
         position: 'absolute',
@@ -194,79 +223,26 @@ const styles = StyleSheet.create({
     sub: {
         fontSize: 13,
         opacity: 0.5,
-        marginBottom: 16,
+        marginBottom: 8,
         marginTop: 2,
     },
+    separator: { height: StyleSheet.hairlineWidth },
+    emptyWrap: { alignItems: 'center', marginTop: 40, paddingHorizontal: 32, gap: 16 },
     empty: {
         textAlign: 'center',
-        marginTop: 40,
         opacity: 0.4,
     },
-    card: {
-        flexDirection: 'row',
+    emptyBtn: {
         borderWidth: StyleSheet.hairlineWidth,
         borderRadius: 2,
-        overflow: 'hidden',
-        marginBottom: 10,
+        paddingHorizontal: 20,
+        paddingVertical: 8,
     },
-    dateCol: {
-        width: 56,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 12,
-        gap: 2,
-    },
-    month: {
-        fontSize: 9,
-        fontWeight: '700',
-        letterSpacing: 0.5,
-        opacity: 0.5,
-    },
-    day: {
-        fontSize: 22,
-        fontWeight: '700',
-        lineHeight: 26,
-    },
-    weekday: {
-        fontSize: 9,
-        opacity: 0.5,
-        letterSpacing: 0.5,
-    },
-    divider: {
-        width: StyleSheet.hairlineWidth,
-        opacity: 0.3,
-    },
-    infoCol: {
-        flex: 1,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-        gap: 2,
-        justifyContent: 'center',
-    },
-    venueName: {
-        fontSize: 14,
-        fontWeight: '700',
-    },
-    location: {
-        fontSize: 12,
-        opacity: 0.55,
-    },
-    meta: {
-        fontSize: 12,
-        opacity: 0.7,
-        marginTop: 2,
-    },
-    bands: {
-        fontSize: 11,
-        opacity: 0.5,
-        marginTop: 1,
-    },
-    sceneTag: {
-        fontSize: 10,
-        fontWeight: '600',
-        opacity: 0.45,
-        marginTop: 3,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
+    emptyBtnText: { fontSize: 14, fontWeight: '600' },
+    caughtUp: {
+        textAlign: 'center',
+        fontSize: 13,
+        opacity: 0.4,
+        marginVertical: 24,
     },
 });

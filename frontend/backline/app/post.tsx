@@ -1,21 +1,22 @@
 import { useState, useCallback } from 'react';
 import {
   View, TextInput, TouchableOpacity, ScrollView, StyleSheet,
-  ActivityIndicator, KeyboardAvoidingView, Platform, Alert,
+  ActivityIndicator, KeyboardAvoidingView, Platform, Alert, useWindowDimensions,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { PostCarousel, carouselSlides } from '@/components/media/post-carousel';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useTabHref } from '@/hooks/use-tab-href';
 import { useAuth } from '@/context/AuthContext';
+import { usePostLike } from '@/hooks/use-post-like';
 import { BASE_URL } from '@/services/api';
 import {
   Post, PostComment, OwnerType,
-  getPost, deletePost, addComment, deleteComment, likePost, unlikePost,
+  getPost, deletePost, addComment, deleteComment,
   getPostOwner, getCommentAuthor,
 } from '@/services/post.service';
 
@@ -39,11 +40,10 @@ export default function PostDetailScreen() {
   const bg = useThemeColor({}, 'background');
   const textColor = useThemeColor({}, 'text');
   const borderColor = useThemeColor({}, 'icon');
+  const { width } = useWindowDimensions();
 
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
   const [comments, setComments] = useState<PostComment[]>([]);
   const [commentText, setCommentText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -57,8 +57,6 @@ export default function PostDetailScreen() {
     getPost(id, viewer)
       .then(p => {
         setPost(p);
-        setLiked(!!p.likedByViewer);
-        setLikeCount(p._count?.likes ?? 0);
         setComments(p.comments ?? []);
       })
       .catch(() => setPost(null))
@@ -67,27 +65,13 @@ export default function PostDetailScreen() {
 
   useFocusEffect(load);
 
-  const uri = post ? `${BASE_URL}${post.url}` : null;
-  const player = useVideoPlayer(post?.type === 'VIDEO' ? uri : null, p => { p.loop = false; });
-
   const owner = post ? getPostOwner(post) : null;
 
-  const toggleLike = async () => {
-    if (!post || !viewer) return;
-    const next = !liked;
-    setLiked(next);
-    setLikeCount(c => c + (next ? 1 : -1));
-    try {
-      const res = next
-        ? await likePost(post.id, viewer.type, viewer.id)
-        : await unlikePost(post.id, viewer.type, viewer.id);
-      setLiked(res.liked);
-      setLikeCount(res.likeCount);
-    } catch {
-      setLiked(!next);
-      setLikeCount(c => c + (next ? -1 : 1));
-    }
-  };
+  const { liked, likeCount, toggleLike } = usePostLike(
+    post?.id,
+    { liked: !!post?.likedByViewer, count: post?._count?.likes ?? 0 },
+    viewer,
+  );
 
   const submitComment = async () => {
     if (!post || !viewer || !commentText.trim() || submitting) return;
@@ -184,11 +168,7 @@ export default function PostDetailScreen() {
           </TouchableOpacity>
 
           {/* Media */}
-          <View style={styles.mediaWrap}>
-            {post.type === 'VIDEO'
-              ? <VideoView player={player} style={styles.media} nativeControls contentFit="contain" allowsFullscreen />
-              : <Image source={{ uri: uri! }} style={styles.media} contentFit="contain" />}
-          </View>
+          <PostCarousel slides={carouselSlides(post)} width={width} variant="detail" contentFit="contain" />
 
           {/* Actions */}
           <View style={styles.actionsRow}>
@@ -307,8 +287,6 @@ const styles = StyleSheet.create({
   ownerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
   ownerAvatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#1e1e1e' },
   ownerName: { fontSize: 15, fontWeight: '600' },
-  mediaWrap: { width: '100%', aspectRatio: 1, backgroundColor: '#000' },
-  media: { width: '100%', height: '100%' },
   actionsRow: { flexDirection: 'row', gap: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   actionCount: { fontSize: 14, fontWeight: '600' },

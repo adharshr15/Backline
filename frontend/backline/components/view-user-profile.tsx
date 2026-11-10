@@ -18,14 +18,13 @@ import { Show, getShowsByProfile, repostShow, unrepostShow, getRsvpShows, rsvpSh
 import { getMyConversations, getParticipantProfile, ParticipantType } from '@/services/conversation.service';
 import { inviteUserToBand, inviteUserToVenue } from '@/services/membership.service';
 import ProfileCalendarModal from '@/components/profile-calendar-modal';
-import { toCountryName } from '@/utils/location';
 import ProfileShowsSection from '@/components/profile/shows-poster-section';
 import ProfileListingsSection from '@/components/profile/listings-section';
 import ProfilePostsSection from '@/components/profile/posts-section';
 import { TabSwitcher } from '@/components/ui/tab-switcher';
 import { Listing, getListingsByProfile } from '@/services/listing.service';
 import { Post, getProfilePosts, OwnerType } from '@/services/post.service';
-import CraftChips from '@/components/profile/craft-chips';
+import SpecialtyMeta from '@/components/profile/specialty-meta';
 import {
     CraftRecommendation, getCraftRecommendations, recommendCraft, unrecommendCraft, recommendationsByCraft,
 } from '@/services/user.service';
@@ -279,9 +278,13 @@ export default function ViewUserProfile({ id }: Props) {
                             </ThemedText>
                         </TouchableOpacity>
                         <View style={{ width: AVATAR_SIZE }} />
-                        <ThemedText style={[profileStyles.metaText, { width: sideWidth }]}>
-                            {toCountryName(profile.country ?? '')}
-                        </ThemedText>
+                        <SpecialtyMeta
+                            crafts={profile.crafts}
+                            recommendations={recommendations}
+                            width={sideWidth}
+                            personName={profile.name}
+                            onToggleRecommend={canRecommend ? handleToggleRecommend : undefined}
+                        />
                     </View>
 
                     <Text numberOfLines={1} adjustsFontSizeToFit style={[profileStyles.name, { maxWidth: width - 64 }]}>
@@ -293,12 +296,6 @@ export default function ViewUserProfile({ id }: Props) {
                             {renderBioWithLinks(profile.bio, setWebViewUrl)}
                         </View>
                     ) : null}
-
-                    <CraftChips
-                        crafts={profile.crafts}
-                        recommendations={recommendations}
-                        onToggleRecommend={canRecommend ? handleToggleRecommend : undefined}
-                    />
 
                     <View style={profileStyles.actionRow}>
                         <TouchableOpacity

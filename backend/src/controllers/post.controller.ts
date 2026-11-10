@@ -2,8 +2,13 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { fail } from "../middlewares/error.middleware";
 import { AuthRequest } from "../middlewares/auth.middleware";
-import { ParticipantType } from "../../generated/prisma/enums";
+import { NotificationType, ParticipantType } from "../../generated/prisma/enums";
 import { canManageShow } from "./show.controller";
+import { notify, retract, postOwner } from "../lib/notifications";
+import { likedPostIds } from "../lib/postLikes";
+import { canActAs } from "../lib/authorization";
+import { postMediaSelect } from "../lib/prismaSelects";
+import { mediaTypeOf } from "../config/multer";
 
 // Slim profile fields for owner/author previews.
 const profileSelect = { id: true, name: true, profileImageUrl: true, accountType: true } as const;
@@ -13,13 +18,14 @@ const showPreviewSelect = {
   id: true, posterUrl: true, date: true, city: true, state: true, venueName: true,
 } as const;
 
-// Shared include for returning a post with owner, linked show, and counts.
+// Shared include for returning a post with owner, linked show, slides, and counts.
 export const postInclude = {
   ownerUser:  { select: profileSelect },
   ownerBand:  { select: profileSelect },
   ownerVenue: { select: profileSelect },
   show:       { select: showPreviewSelect },
-  _count:     { select: { comments: true, likes: true } },
+  media:      postMediaSelect,
+  _count:     { select: { comments: true, likes: true, media: true } },
 } as const;
 
 const commentInclude = {
@@ -30,18 +36,6 @@ const commentInclude = {
 
 const isValidType = (t: any): t is ParticipantType =>
   t === ParticipantType.USER || t === ParticipantType.BAND || t === ParticipantType.VENUE;
-
-// Verify the logged-in user may act as the given profile (self / band member / venue rep).
-async function canActAs(userId: string, type: ParticipantType, id: string): Promise<boolean> {
-  if (type === ParticipantType.USER) return id === userId;
-  if (type === ParticipantType.BAND) {
-    return !!(await prisma.bandMember.findFirst({ where: { bandId: id, userId } }));
-  }
-  if (type === ParticipantType.VENUE) {
-    return !!(await prisma.venueRepresentative.findFirst({ where: { venueId: id, userId } }));
-  }
-  return false;
-}
 
 const ownerField = (type: ParticipantType, id: string) =>
   type === ParticipantType.BAND  ? { ownerBandId: id } :
@@ -63,31 +57,18 @@ const authorField = (type: ParticipantType, id: string) =>
   type === ParticipantType.VENUE ? { authorVenueId: id } :
                                    { authorUserId: id };
 
-// Which post ids the given viewer profile has liked, from a candidate set.
-async function likedPostIds(
-  postIds: string[],
-  viewerType?: string,
-  viewerId?: string,
-): Promise<Set<string>> {
-  if (!viewerType || !viewerId || postIds.length === 0) return new Set();
-  const likes = await prisma.postLike.findMany({
-    where: { postId: { in: postIds }, likerType: viewerType, likerId: viewerId },
-    select: { postId: true },
-  });
-  return new Set(likes.map(l => l.postId));
-}
-
-// POST /posts — create a post (optionally linked to a show). Multipart: `media`.
+// POST /posts — create a post (optionally linked to a show). Multipart: one or
+// more `media` files, in carousel order; the first is the cover.
 export const createPost = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.userId;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const file = req.file as Express.Multer.File | undefined;
-    if (!file) return res.status(400).json({ error: "No media file provided" });
+    const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+    if (!files.length) return res.status(400).json({ error: "No media file provided" });
 
-    const { ownerType, ownerId, type, caption, showId } = req.body as {
-      ownerType?: string; ownerId?: string; type?: string; caption?: string; showId?: string;
+    const { ownerType, ownerId, caption, showId } = req.body as {
+      ownerType?: string; ownerId?: string; caption?: string; showId?: string;
     };
 
     if (!isValidType(ownerType) || !ownerId) {
@@ -108,10 +89,17 @@ export const createPost = async (req: AuthRequest, res: Response) => {
     }
     sceneId ??= await ownerSceneId(ownerType, ownerId);
 
+    const slides = files.map((f, position) => ({
+      url: `/uploads/${f.filename}`,
+      type: mediaTypeOf(f),
+      position,
+    }));
+
     const post = await prisma.post.create({
       data: {
-        url: `/uploads/${file.filename}`,
-        type: type === "VIDEO" ? "VIDEO" : "PHOTO",
+        url: slides[0].url,
+        type: slides[0].type,
+        media: { create: slides },
         caption: caption?.trim() || null,
         uploaderUserId: userId,
         sceneId,
@@ -249,6 +237,12 @@ export const addComment = async (req: AuthRequest, res: Response) => {
       },
       include: commentInclude,
     });
+    await notify(
+      NotificationType.POST_COMMENT,
+      { type: authorType, id: authorId },
+      [postOwner(post)],
+      { postId, commentId: comment.id },
+    );
     res.status(201).json(comment);
   } catch (error: any) {
     fail(res, error, "post");
@@ -277,6 +271,7 @@ export const deleteComment = async (req: AuthRequest, res: Response) => {
     if (!allowed) return res.status(403).json({ error: "Not allowed to delete this comment" });
 
     await prisma.postComment.update({ where: { id: commentId }, data: { deletedAt: new Date() } });
+    await retract(NotificationType.POST_COMMENT, { commentId });
     res.json({ message: "Deleted" });
   } catch (error: any) {
     fail(res, error, "post");
@@ -304,6 +299,12 @@ export const likePost = async (req: AuthRequest, res: Response) => {
       update: {},
     });
 
+    const post = await prisma.post.findFirst({
+      where: { id: postId, deletedAt: null },
+      select: { ownerUserId: true, ownerBandId: true, ownerVenueId: true },
+    });
+    if (post) await notify(NotificationType.POST_LIKE, { type: likerType, id: likerId }, [postOwner(post)], { postId });
+
     const likeCount = await prisma.postLike.count({ where: { postId } });
     res.status(201).json({ liked: true, likeCount });
   } catch (error: any) {
@@ -327,6 +328,7 @@ export const unlikePost = async (req: AuthRequest, res: Response) => {
     }
 
     await prisma.postLike.deleteMany({ where: { postId, likerType, likerId } });
+    await retract(NotificationType.POST_LIKE, { actor: { type: likerType, id: likerId }, postId });
     const likeCount = await prisma.postLike.count({ where: { postId } });
     res.json({ liked: false, likeCount });
   } catch (error: any) {

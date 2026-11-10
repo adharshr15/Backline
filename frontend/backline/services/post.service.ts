@@ -30,10 +30,20 @@ export interface PostComment {
     authorVenue?: ProfilePreview | null;
 }
 
-export interface Post {
+// One slide of a post's carousel.
+export interface PostMediaItem {
     id: string;
     url: string;
     type: MediaType;
+    position: number;
+}
+
+export interface Post {
+    id: string;
+    // The cover (slide 0); `media` holds every slide.
+    url: string;
+    type: MediaType;
+    media?: PostMediaItem[];
     caption?: string | null;
     uploaderUserId: string;
     ownerUserId?: string | null;
@@ -45,10 +55,15 @@ export interface Post {
     showId?: string | null;
     show?: PostShowPreview | null;
     createdAt: string;
-    _count?: { comments: number; likes: number };
+    _count?: { comments: number; likes: number; media?: number };
     likedByViewer?: boolean;
     // Only present on getPost():
     comments?: PostComment[];
+}
+
+/** A post's slides in order; falls back to the cover for payloads without `media`. */
+export function postSlides(post: Pick<Post, 'url' | 'type' | 'media'>): Pick<PostMediaItem, 'url' | 'type'>[] {
+    return post.media?.length ? post.media : [{ url: post.url, type: post.type }];
 }
 
 /** The owning profile of a post (whichever type is set). */
@@ -81,17 +96,17 @@ export const getPost = async (id: string, viewer?: Viewer): Promise<Post> => {
     return res.data;
 };
 
+// `files` in carousel order; the first is the cover. The server types each
+// slide from its extension.
 export const createPost = async (args: {
-    file: { uri: string; name: string; type: string };
-    type: MediaType;
+    files: { uri: string; name: string; type: string }[];
     ownerType: OwnerType;
     ownerId: string;
     caption?: string;
     showId?: string;
 }): Promise<Post> => {
     const formData = new FormData();
-    formData.append('media', args.file as any);
-    formData.append('type', args.type);
+    args.files.forEach(file => formData.append('media', file as any));
     formData.append('ownerType', args.ownerType);
     formData.append('ownerId', args.ownerId);
     if (args.caption) formData.append('caption', args.caption);

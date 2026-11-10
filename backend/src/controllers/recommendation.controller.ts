@@ -4,7 +4,8 @@ import { fail } from "../middlewares/error.middleware";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import { canActAs, isValidParticipantType } from "../lib/authorization";
 import { userCraftsSelect } from "../lib/prismaSelects";
-import { Craft, ParticipantType } from "../../generated/prisma/enums";
+import { Craft, NotificationType, ParticipantType } from "../../generated/prisma/enums";
+import { notify, retract } from "../lib/notifications";
 
 const parseCraft = (raw: unknown): Craft | null => {
   const craft = typeof raw === "string" ? raw.toUpperCase() : "";
@@ -47,6 +48,12 @@ export const recommendCraft = async (req: AuthRequest, res: Response) => {
       create: key,
       update: {},
     });
+    await notify(
+      NotificationType.CRAFT_RECOMMENDATION,
+      { type: recommenderType, id: recommenderId },
+      [{ type: ParticipantType.USER, id: targetUserId }],
+      { craft },
+    );
 
     res.status(201).json({ recommended: true, count: await countFor(targetUserId, craft) });
   } catch (error: any) {
@@ -73,6 +80,11 @@ export const unrecommendCraft = async (req: AuthRequest, res: Response) => {
     }
 
     await prisma.craftRecommendation.deleteMany({ where: { targetUserId, craft, recommenderType, recommenderId } });
+    await retract(NotificationType.CRAFT_RECOMMENDATION, {
+      actor: { type: recommenderType, id: recommenderId },
+      recipient: { type: ParticipantType.USER, id: targetUserId },
+      craft,
+    });
     res.json({ recommended: false, count: await countFor(targetUserId, craft) });
   } catch (error: any) {
     fail(res, error, "recommendations");

@@ -114,7 +114,6 @@ model User {
   bandInvites       BandInvite[]
   venueInvites      VenueInvite[]
   showsCreated      Show[]                    @relation("showCreatedByUser")
-  showsReposted     Show[]                    @relation("showRepostedByUser")
   showsRsvp         Show[]                    @relation("showRsvpByUser")
   listings          Listing[]                 @relation("UserListings")
   posts             Post[]                    @relation("UserPosts")
@@ -147,7 +146,6 @@ model Band {
   shows             ShowBand[]
   showsCreated      Show[]                    @relation("showCreatedByBand")
   toursCreated      Tour[]                    @relation("tourCreatedByBand")
-  showsReposted     Show[]                    @relation("showRepostedByBand")
   showsRsvp         Show[]                    @relation("showRsvpByBand")
   tours             BandTour[]
   invites           BandInvite[]
@@ -229,7 +227,6 @@ model Venue {
   deletedAt         DateTime?
   shows             Show[]   
   showsCreated      Show[]                    @relation("showCreatedByVenue")
-  showsReposted     Show[]                    @relation("showRepostedByVenue")
   showsRsvp         Show[]                    @relation("showRsvpByVenue")
   showInvites       ShowInvite[]
   blocks            VenueBlock[]   
@@ -339,9 +336,8 @@ model Show {
   showInvites       ShowInvite[]
   posts             Post[]
 
-  repostedByUsers   User[]                    @relation("showRepostedByUser")
-  repostedByBands   Band[]                    @relation("showRepostedByBand")
-  repostedByVenues  Venue[]                   @relation("showRepostedByVenue")
+  /// Timestamped, so the Home feed can surface a show when it is reposted.
+  reposts           ShowRepost[]
 
   rsvpUsers         User[]                    @relation("showRsvpByUser")
   rsvpBands         Band[]                    @relation("showRsvpByBand")
@@ -372,6 +368,23 @@ model Show {
   @@index([date])
   @@index([status])
   @@index([sceneId, date])
+}
+
+/// A profile reposting a show. Polymorphic like PostLike: reposterType is a
+/// ParticipantType (USER | BAND | VENUE). Replaced three implicit many-to-many
+/// joins, which could not record when a repost happened.
+model ShowRepost {
+  id            String   @id @default(cuid())
+  showId        String
+  show          Show     @relation(fields: [showId], references: [id])
+  reposterType  String
+  reposterId    String
+  createdAt     DateTime @default(now())
+
+  /// Also serves showId-leading lookups (a show's reposts).
+  @@unique([showId, reposterType, reposterId])
+  /// The Home feed's "reposted by someone I follow" pool, newest first.
+  @@index([reposterType, reposterId, createdAt])
 }
 
 model VenueBlock {
@@ -569,12 +582,40 @@ model SceneFollow {
   @@index([sceneId])
 }
 
+/// A profile following one genre facet of a scene ("Austin Hardcore"), independent
+/// of the parent scene and of the scene's other facets.
+///
+/// Separate from SceneFollow rather than a nullable SceneFollow.genreId: NULLs are
+/// distinct in a Postgres unique index, so the whole-scene rows would stop being
+/// deduped; Prisma drops a compound unique containing an optional field from
+/// WhereUniqueInput, which followScene's idempotent upsert depends on; and keeping
+/// the tables apart is what keeps Scene.counts.followers meaning "people who follow
+/// the whole scene".
+model SubSceneFollow {
+  id           String   @id @default(cuid())
+  followerId   String
+  followerType String
+  createdAt    DateTime @default(now())
+
+  sceneId      String
+  scene        Scene    @relation(fields: [sceneId], references: [id])
+  genreId      String
+  genre        Genre    @relation(fields: [genreId], references: [id])
+
+  @@unique([followerId, followerType, sceneId, genreId])
+  @@index([followerId, followerType])
+  /// Serves the per-chip follower counts: one groupBy per scene page.
+  @@index([sceneId, genreId])
+}
+
 /// A local music community, keyed by city. Backfilled from the cities that
 /// already have venues, shows, bands or users, and created on demand when a
 /// profile is saved in a city that has no scene yet.
 ///
 /// Sub-scenes ("Houston Shoegaze") are a (sceneId, genreId) query, never rows --
 /// materializing them would mean touching scene rows whenever a band's genre changes.
+/// Following one *is* a row, in SubSceneFollow: a follow is a fact about a profile
+/// rather than a derived property of the scene.
 model Scene {
   id             String    @id @default(cuid())
   slug           String    @unique
@@ -596,6 +637,7 @@ model Scene {
   children       Scene[]   @relation("SceneParent")
 
   follows        SceneFollow[]
+  facetFollows   SubSceneFollow[]
   shows          Show[]
   bands          Band[]
   venues         Venue[]
@@ -628,6 +670,7 @@ model Genre {
   sortOrder Int         @default(100)
   isActive  Boolean     @default(true)
   bands     BandGenre[]
+  sceneFollows SubSceneFollow[]
   createdAt DateTime    @default(now())
 
   @@index([parentId])
@@ -724,6 +767,7 @@ model Listing {
 
   media             ListingMedia[]
   messages          Message[]                 @relation("ListingMessages")
+  saves             ListingSave[]
   createdAt         DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt
   deletedAt         DateTime?
@@ -749,11 +793,28 @@ model ListingMedia {
   @@index([listingId])
 }
 
+/// A profile bookmarking a listing (Depop-style "save").
+model ListingSave {
+  id         String   @id @default(cuid())
+  listing    Listing  @relation(fields: [listingId], references: [id])
+  listingId  String
+  /// ParticipantType: USER | BAND | VENUE (same idiom as PostLike).
+  saverType  String
+  saverId    String
+  createdAt  DateTime @default(now())
+
+  @@unique([listingId, saverType, saverId])
+  /// Serves a profile's saved list, newest first.
+  @@index([saverType, saverId, createdAt])
+}
+
 // A profile-owned piece of media (photo/video). May optionally be linked to a
 // Show — adding media to a show creates a linked Post on the contributor's
 // profile. Supports Instagram-style captions, comments, and likes.
 model Post {
   id              String        @id @default(cuid())
+  /// The cover: a copy of slide 0 in `media`, so grids, Explore and
+  /// notifications read one thumbnail without joining PostMedia.
   url             String
   type            MediaType     @default(PHOTO)
   caption         String?
@@ -781,6 +842,7 @@ model Post {
 
   comments        PostComment[]
   likes           PostLike[]
+  media           PostMedia[]
 
   createdAt       DateTime      @default(now())
   deletedAt       DateTime?
@@ -790,6 +852,20 @@ model Post {
   @@index([ownerVenueId])
   @@index([showId])
   @@index([sceneId, createdAt])
+}
+
+/// One slide of a post's carousel (photo or video), fixed at creation.
+/// Hidden with its post: Post.deletedAt covers every slide.
+model PostMedia {
+  id         String    @id @default(cuid())
+  post       Post      @relation(fields: [postId], references: [id])
+  postId     String
+  url        String
+  type       MediaType @default(PHOTO)
+  position   Int
+  createdAt  DateTime  @default(now())
+
+  @@unique([postId, position])
 }
 
 model PostComment {
@@ -825,4 +901,47 @@ model PostLike {
 
   @@unique([postId, likerType, likerId])
   @@index([postId])
+}
+
+/// What a notification is about. Mentions and tags will join this list; they
+/// reuse the postId/commentId targets, so they need no new columns.
+enum NotificationType {
+  POST_LIKE
+  POST_COMMENT
+  SHOW_REPOST
+  SHOW_RSVP
+  FOLLOW
+  CRAFT_RECOMMENDATION
+}
+
+/// One in-app notification for one recipient profile. Written when the event
+/// happens (RSVPs carry no timestamp of their own, and toggles must not re-fire)
+/// and deleted when it is undone. Polymorphic like PostLike: recipientType and
+/// actorType are a ParticipantType (USER | BAND | VENUE).
+model Notification {
+  id             String           @id @default(cuid())
+  type           NotificationType
+  recipientType  String
+  recipientId    String
+  actorType      String
+  actorId        String
+  postId         String?
+  showId         String?
+  commentId      String?
+  craft          Craft?
+
+  /// type:recipient:actor:target (lib/notificationKeys.ts). A composite unique
+  /// over the nullable target columns would not dedupe: Postgres NULLs are distinct.
+  dedupeKey      String           @unique
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  /// The recipient's list, newest first.
+  @@index([recipientType, recipientId, createdAt])
+  /// The unread badge.
+  @@index([recipientType, recipientId, readAt])
+  /// Retraction on unlike / unrepost / comment delete.
+  @@index([postId])
+  @@index([showId])
+  @@index([commentId])
 }

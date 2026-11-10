@@ -64,6 +64,20 @@ export const uploadMedia = multer({
   limits: { fileSize: 60 * 1024 * 1024, files: 1 },
 });
 
+// a post's carousel: photos + videos, one request, up to MAX_POST_MEDIA slides
+export const MAX_POST_MEDIA = 10;
+
+export const uploadPostMedia = multer({
+  storage,
+  fileFilter: mediaFilter,
+  limits: { fileSize: 60 * 1024 * 1024, files: MAX_POST_MEDIA },
+});
+
+// Stored media type, read off the extension the filter already vetted rather
+// than a client-supplied `type` field.
+export const mediaTypeOf = (file: Express.Multer.File): "PHOTO" | "VIDEO" =>
+  VIDEO_EXTENSIONS.has(extensionOf(file)) ? "VIDEO" : "PHOTO";
+
 // message image (images only, generous limit for full-res phone photos)
 export const uploadMessageImage = multer({
   storage,

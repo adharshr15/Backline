@@ -105,9 +105,18 @@ export default function ScenePage() {
     const [scene, setScene] = useState<SceneDetail | null>(null);
     const [sceneLoading, setSceneLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<SceneTab>('shows');
-    const [isFollowing, setIsFollowing] = useState(false);
+    // Two follow states: a sub-scene is a different thing from its parent, so the
+    // pill answers for whatever the header currently shows, while the page still
+    // knows whether the whole scene is followed.
+    const [parentFollowing, setParentFollowing] = useState(false);
+    const [facetFollowing, setFacetFollowing] = useState(false);
+    // False only while a facet's state is in flight, so the pill cannot be tapped
+    // while it is showing a stale answer.
+    const [followKnown, setFollowKnown] = useState(true);
     const [followLoading, setFollowLoading] = useState(false);
     const [genre, setGenre] = useState<string | null>(null);
+
+    const following = genre ? facetFollowing : parentFollowing;
 
     const profileType = (
         activeProfile?.accountType === 'BAND' ? 'band' :
@@ -132,20 +141,49 @@ export default function ScenePage() {
     useEffect(() => {
         if (!scene || !activeProfile) return;
         getSceneFollowState(scene.slug, activeProfile.id, profileType)
-            .then(setIsFollowing)
+            .then(setParentFollowing)
             .catch(() => {});
     }, [scene?.slug, activeProfile?.id, profileType]);
 
+    // The selected facet's own state. Chips can be toggled faster than this
+    // resolves, so a late response for a chip that is no longer selected is
+    // dropped -- otherwise the pill would lie about the current header.
+    useEffect(() => {
+        if (!scene || !activeProfile || !genre) {
+            setFacetFollowing(false);
+            setFollowKnown(true);
+            return;
+        }
+
+        let cancelled = false;
+        setFollowKnown(false);
+        getSceneFollowState(scene.slug, activeProfile.id, profileType, genre)
+            .then(v => {
+                if (cancelled) return;
+                setFacetFollowing(v);
+                setFollowKnown(true);
+            })
+            .catch(() => {
+                if (!cancelled) setFollowKnown(true);
+            });
+
+        return () => { cancelled = true; };
+    }, [scene?.slug, activeProfile?.id, profileType, genre]);
+
+    /** Follows whatever the header currently shows: the scene, or the facet. */
     const handleFollowToggle = async () => {
         if (!activeProfile || !scene) return;
+        const facetSlug = genre ?? undefined;
+        const setState = facetSlug ? setFacetFollowing : setParentFollowing;
+
         setFollowLoading(true);
         try {
-            if (isFollowing) {
-                await unfollowSceneBySlug(scene.slug, activeProfile.id, profileType);
-                setIsFollowing(false);
+            if (following) {
+                await unfollowSceneBySlug(scene.slug, activeProfile.id, profileType, facetSlug);
+                setState(false);
             } else {
-                await followSceneBySlug(scene.slug, activeProfile.id, profileType);
-                setIsFollowing(true);
+                await followSceneBySlug(scene.slug, activeProfile.id, profileType, facetSlug);
+                setState(true);
             }
         } catch (e) {
             console.error(e);
@@ -245,19 +283,26 @@ export default function ScenePage() {
                         <ThemedText style={styles.scenePlace}>{placeLabel(scene.city, scene.state)}</ThemedText>
                     </View>
                     <TouchableOpacity
-                        style={[styles.followBtn, { borderColor }, isFollowing && { backgroundColor: borderColor }]}
+                        style={[styles.followBtn, { borderColor }, following && { backgroundColor: borderColor }]}
                         onPress={handleFollowToggle}
-                        disabled={followLoading || !activeProfile}
+                        disabled={followLoading || !followKnown || !activeProfile}
                     >
                         {followLoading ? (
-                            <ActivityIndicator size="small" color={isFollowing ? bgColor : borderColor} />
+                            <ActivityIndicator size="small" color={following ? bgColor : borderColor} />
                         ) : (
-                            <ThemedText style={[styles.followBtnText, isFollowing && { color: bgColor }]}>
-                                {isFollowing ? 'Following' : 'Follow'}
+                            <ThemedText style={[styles.followBtnText, following && { color: bgColor }]}>
+                                {following ? 'Following' : 'Follow'}
                             </ThemedText>
                         )}
                     </TouchableOpacity>
                 </View>
+
+                {/* The pill reads "Follow" for a facet even when the parent scene
+                    is followed, because they are separate follows. Say so, so it
+                    does not read as a bug. */}
+                {!!facet && parentFollowing && !facetFollowing && (
+                    <ThemedText style={styles.followNote}>You follow {scene.name}</ThemedText>
+                )}
 
                 {!!scene.bio && <ThemedText style={styles.bio}>{scene.bio}</ThemedText>}
 
@@ -407,6 +452,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     followBtnText: { fontSize: 13, fontWeight: '600' },
+    followNote: { fontSize: 11, opacity: 0.5, paddingHorizontal: 16, marginTop: 4 },
     bio: { fontSize: 14, opacity: 0.75, paddingHorizontal: 16, marginTop: 12, lineHeight: 19 },
     statsRow: {
         flexDirection: 'row',

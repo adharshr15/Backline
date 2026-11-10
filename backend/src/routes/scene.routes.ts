@@ -12,6 +12,7 @@ import {
     getScenePeople,
     getSceneShows,
     getSceneFollowState,
+    getFollowedSubScenes,
 } from "../controllers/scene.controller";
 import { authenticate } from "../middlewares/auth.middleware";
 
@@ -22,6 +23,8 @@ const router = Router();
 // literal path has to be declared before "/:slug" or it is swallowed as a slug.
 // ---------------------------------------------------------------------------
 
+// Before "/following", which would otherwise swallow it.
+router.get("/following/sub-scenes", getFollowedSubScenes as RequestHandler);
 router.get("/following", getFollowedScenes as RequestHandler);
 router.get("/cities", getSceneCities as RequestHandler);
 router.get("/by-location", getSceneByLocation as RequestHandler);

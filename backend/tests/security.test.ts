@@ -3,7 +3,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { app } from "../src/app";
 import { prisma } from "../src/lib/prisma";
-import { resetDatabase, registerUser, auth, createBand, createVenue, futureDate, TestUser } from "./helpers";
+import { resetDatabase, registerUser, auth, createBand, createVenue, createListing, futureDate, TestUser } from "./helpers";
 
 /**
  * Regression tests for the authorization and disclosure defects found in the
@@ -99,6 +99,20 @@ describe("profile impersonation", () => {
       .attach("media", Buffer.from("fake"), { filename: "x.png", contentType: "image/png" });
 
     expect(res.status).toBe(403);
+  });
+
+  it("refuses a multi-file carousel post as a band the caller is not in", async () => {
+    const before = await prisma.post.count();
+    const res = await request(app)
+      .post("/posts")
+      .set(auth(mallory.token))
+      .field("ownerType", "BAND")
+      .field("ownerId", aliceBand)
+      .attach("media", Buffer.from("a"), { filename: "a.png", contentType: "image/png" })
+      .attach("media", Buffer.from("b"), { filename: "b.jpg", contentType: "image/jpeg" });
+
+    expect(res.status).toBe(403);
+    expect(await prisma.post.count()).toBe(before);
   });
 
   it("refuses to page Explore posts as a band the caller is not in", async () => {
@@ -316,6 +330,41 @@ describe("scene follows", () => {
     expect(res.status).toBe(403);
     expect(await prisma.scene.findUnique({ where: { slug: "galveston-tx" } })).toBeNull();
   });
+
+  // A sub-scene follow is a second write path into the same endpoint, so it gets
+  // the same check -- and so does its inverse.
+  it("refuses to follow a sub-scene as another profile, and writes nothing", async () => {
+    const scene = await prisma.scene.findFirstOrThrow({ where: { city: "Austin" } });
+    await prisma.genre.upsert({
+      where: { slug: "hardcore" },
+      create: { slug: "hardcore", name: "Hardcore" },
+      update: {},
+    });
+
+    const res = await request(app).post("/scenes/follow").set(auth(mallory.token))
+      .send({ sceneId: scene.id, genre: "hardcore", followerId: aliceBand, followerType: "band" });
+
+    expect(res.status).toBe(403);
+    expect(await prisma.subSceneFollow.count({ where: { followerId: aliceBand } })).toBe(0);
+  });
+
+  it("refuses to unfollow a sub-scene as another profile, and the row survives", async () => {
+    const scene = await prisma.scene.findFirstOrThrow({ where: { city: "Austin" } });
+    await prisma.genre.upsert({
+      where: { slug: "hardcore" },
+      create: { slug: "hardcore", name: "Hardcore" },
+      update: {},
+    });
+
+    await request(app).post("/scenes/follow").set(auth(alice.token))
+      .send({ sceneId: scene.id, genre: "hardcore", followerId: aliceBand, followerType: "band" });
+
+    const res = await request(app).delete("/scenes/follow").set(auth(mallory.token))
+      .send({ sceneId: scene.id, genre: "hardcore", followerId: aliceBand, followerType: "band" });
+
+    expect(res.status).toBe(403);
+    expect(await prisma.subSceneFollow.count({ where: { followerId: aliceBand } })).toBe(1);
+  });
 });
 
 describe("show feed", () => {
@@ -425,6 +474,61 @@ describe("craft recommendations", () => {
   });
 });
 
+describe("listing saves", () => {
+  let listingId: string;
+  const path = () => `/listings/${listingId}/save`;
+  const countFor = () => prisma.listingSave.count({ where: { listingId } });
+
+  beforeAll(async () => {
+    listingId = await createListing({ ownerType: "USER", ownerId: alice.id });
+  });
+
+  it("refuses to save as another user", async () => {
+    const res = await request(app).post(path()).set(auth(mallory.token))
+      .send({ saverType: "USER", saverId: alice.id });
+
+    expect(res.status).toBe(403);
+    expect(await countFor()).toBe(0);
+  });
+
+  it("refuses to save as a band you are not in", async () => {
+    const res = await request(app).post(path()).set(auth(mallory.token))
+      .send({ saverType: "BAND", saverId: aliceBand });
+
+    expect(res.status).toBe(403);
+    expect(await countFor()).toBe(0);
+  });
+
+  it("refuses to remove a band's save when you are not in the band", async () => {
+    // The inverse operation needs its own check.
+    await request(app).post(path()).set(auth(alice.token))
+      .send({ saverType: "BAND", saverId: aliceBand });
+
+    const res = await request(app).delete(path()).set(auth(mallory.token))
+      .send({ saverType: "BAND", saverId: aliceBand });
+
+    expect(res.status).toBe(403);
+    expect(await countFor()).toBe(1);
+  });
+
+  it("refuses to read a venue's save state when you do not represent it", async () => {
+    const res = await request(app).get(path()).set(auth(mallory.token))
+      .query({ saverType: "VENUE", saverId: aliceVenue });
+
+    expect(res.status).toBe(403);
+  });
+
+  it("refuses to list another profile's saved listings", async () => {
+    const asBand = await request(app).get("/listings/saved").set(auth(mallory.token))
+      .query({ saverType: "BAND", saverId: aliceBand });
+    const asUser = await request(app).get("/listings/saved").set(auth(mallory.token))
+      .query({ saverType: "USER", saverId: alice.id });
+
+    expect(asBand.status).toBe(403);
+    expect(asUser.status).toBe(403);
+  });
+});
+
 describe("show RSVP and repost", () => {
   let showId: string;
 
@@ -461,10 +565,52 @@ describe("show RSVP and repost", () => {
 
     expect(res.status).toBe(403);
 
-    const show = await prisma.show.findUnique({
-      where: { id: showId }, include: { repostedByBands: { select: { id: true } } },
+    // Reposts are ShowRepost rows now, not an implicit join; same guarantee.
+    const repost = await prisma.showRepost.findFirst({
+      where: { showId, reposterType: "BAND", reposterId: aliceBand },
     });
-    expect(show?.repostedByBands.map(b => b.id)).toContain(aliceBand);
+    expect(repost).not.toBeNull();
+  });
+});
+
+describe("notifications", () => {
+  const as = (profileType: string, profileId: string) => ({ profileType, profileId });
+
+  it("requires authentication", async () => {
+    const res = await request(app).get("/notifications").query(as("USER", alice.id));
+    expect(res.status).toBe(401);
+  });
+
+  it("refuses to read another user's notifications or unread count", async () => {
+    const list = await request(app).get("/notifications").set(auth(mallory.token)).query(as("USER", alice.id));
+    const count = await request(app).get("/notifications/unread-count").set(auth(mallory.token))
+      .query(as("USER", alice.id));
+
+    expect(list.status).toBe(403);
+    expect(count.status).toBe(403);
+  });
+
+  it("refuses to read a band's or venue's notifications without membership", async () => {
+    const band = await request(app).get("/notifications").set(auth(mallory.token)).query(as("BAND", aliceBand));
+    const venue = await request(app).get("/notifications").set(auth(mallory.token)).query(as("VENUE", aliceVenue));
+
+    expect(band.status).toBe(403);
+    expect(venue.status).toBe(403);
+  });
+
+  it("refuses to mark another profile's notifications read", async () => {
+    await prisma.notification.create({
+      data: {
+        type: "FOLLOW", recipientType: "BAND", recipientId: aliceBand,
+        actorType: "USER", actorId: mallory.id, dedupeKey: `sec-follow-${aliceBand}`,
+      },
+    });
+
+    const res = await request(app).post("/notifications/read").set(auth(mallory.token))
+      .send(as("BAND", aliceBand));
+
+    expect(res.status).toBe(403);
+    expect(await prisma.notification.count({ where: { recipientId: aliceBand, readAt: null } })).toBe(1);
   });
 });
 

@@ -61,15 +61,14 @@ async function cleanDerived() {
   for (const { id } of seedShows) {
     await prisma.show.update({
       where: { id },
-      data: {
-        rsvpUsers: { set: [] }, rsvpBands: { set: [] }, rsvpVenues: { set: [] },
-        repostedByUsers: { set: [] }, repostedByBands: { set: [] }, repostedByVenues: { set: [] },
-      },
+      data: { rsvpUsers: { set: [] }, rsvpBands: { set: [] }, rsvpVenues: { set: [] } },
     });
   }
+  await prisma.showRepost.deleteMany({ where: { showId: seedId } });
 
   await prisma.postLike.deleteMany({ where: { OR: [{ id: seedId }, { postId: seedId }] } });
   await prisma.postComment.deleteMany({ where: { OR: [{ id: seedId }, { postId: seedId }] } });
+  await prisma.postMedia.deleteMany({ where: { postId: seedId } });
   await prisma.post.deleteMany({ where: { id: seedId } });
   await prisma.message.deleteMany({ where: { conversationId: seedId } });
   await prisma.conversationInvite.deleteMany({ where: { conversationId: seedId } });
@@ -105,6 +104,7 @@ async function cleanAll() {
   });
   await prisma.sceneFollow.deleteMany({ where: { followerId: seedId } });
   await prisma.postLike.deleteMany({ where: { likerId: seedId } });
+  await prisma.showRepost.deleteMany({ where: { reposterId: seedId } });
   await prisma.postComment.deleteMany({
     where: { OR: [{ commenterUserId: seedId }, { authorUserId: seedId }, { authorBandId: seedId }, { authorVenueId: seedId }] },
   });
@@ -224,19 +224,25 @@ async function main() {
   await prisma.showBand.createMany({ data: plan.showBands, skipDuplicates });
   await prisma.showInvite.createMany({ data: plan.showInvites });
   for (const e of plan.engagements) {
-    const ids = (xs: string[]) => ({ connect: xs.map(id => ({ id })) });
     await prisma.show.update({
       where: { id: e.showId },
-      data: {
-        rsvpUsers: ids(e.rsvpUserIds),
-        repostedByUsers: ids(e.repostUserIds),
-        repostedByBands: ids(e.repostBandIds),
-        repostedByVenues: ids(e.repostVenueIds),
-      },
+      data: { rsvpUsers: { connect: e.rsvpUserIds.map(id => ({ id })) } },
     });
   }
+  await prisma.showRepost.createMany({
+    data: plan.engagements.flatMap(e => [
+      ...e.repostUserIds.map(reposterId => ({ showId: e.showId, reposterType: 'USER', reposterId })),
+      ...e.repostBandIds.map(reposterId => ({ showId: e.showId, reposterType: 'BAND', reposterId })),
+      ...e.repostVenueIds.map(reposterId => ({ showId: e.showId, reposterType: 'VENUE', reposterId })),
+    ]),
+    skipDuplicates,
+  });
 
   await prisma.post.createMany({ data: plan.posts.map(({ fileName, image, ...p }) => ({ ...p, type: 'PHOTO' as const })) });
+  // Every post is a carousel; seed posts are single-slide (slide 0 = the cover).
+  await prisma.postMedia.createMany({
+    data: plan.posts.map(p => ({ postId: p.id, url: p.url, type: 'PHOTO' as const, position: 0, createdAt: p.createdAt })),
+  });
   await prisma.postLike.createMany({ data: plan.postLikes, skipDuplicates });
   await prisma.postComment.createMany({ data: plan.postComments });
 

@@ -4,7 +4,7 @@ import {
   addComment, deleteComment, likePost, unlikePost,
 } from '../controllers/post.controller'
 import { authenticate } from '../middlewares/auth.middleware'
-import { uploadMedia } from '../config/multer'
+import { uploadPostMedia, MAX_POST_MEDIA } from '../config/multer'
 
 const router = Router()
 
@@ -14,7 +14,7 @@ router.get('/:id', getPost as RequestHandler)
 
 // Authenticated writes
 router.use(authenticate as RequestHandler)
-router.post('/', uploadMedia.single('media'), createPost as RequestHandler)
+router.post('/', uploadPostMedia.array('media', MAX_POST_MEDIA), createPost as RequestHandler)
 router.delete('/:id', deletePost as RequestHandler)
 router.post('/:id/comments', addComment as RequestHandler)
 router.delete('/comments/:commentId', deleteComment as RequestHandler)

@@ -16,17 +16,23 @@ export interface TestUser {
  * Suites share one database and run serially (see vitest.config.ts).
  */
 export const resetDatabase = async () => {
+  await prisma.notification.deleteMany();
   await prisma.postLike.deleteMany();
   await prisma.postComment.deleteMany();
+  await prisma.postMedia.deleteMany();
   await prisma.post.deleteMany();
   await prisma.listingMedia.deleteMany();
+  await prisma.listingSave.deleteMany();
   await prisma.listing.deleteMany();
   await prisma.message.deleteMany();
   await prisma.conversationInvite.deleteMany();
   await prisma.conversationParticipant.deleteMany();
   await prisma.conversation.deleteMany();
+  // Before Genre and Scene, which it references and which are cleared last.
+  await prisma.subSceneFollow.deleteMany();
   await prisma.sceneFollow.deleteMany();
   await prisma.follow.deleteMany();
+  await prisma.showRepost.deleteMany();
   await prisma.showInvite.deleteMany();
   await prisma.showBand.deleteMany();
   await prisma.show.deleteMany();
@@ -195,16 +201,26 @@ export const createPost = async (opts: {
   caption?: string;
   createdAt?: Date;
   deletedAt?: Date;
+  /** Carousel slides to create; slide 0 doubles as the cover, as in POST /posts. */
+  mediaCount?: number;
 }) => {
   const owner =
     opts.ownerType === "BAND" ? { ownerBandId: opts.ownerId } :
     opts.ownerType === "VENUE" ? { ownerVenueId: opts.ownerId } :
                                  { ownerUserId: opts.ownerId };
 
+  const base = `/uploads/test-post-${++seq}`;
+  const slides = Array.from({ length: opts.mediaCount ?? 1 }, (_, position) => ({
+    url: position === 0 ? `${base}.jpg` : `${base}-${position}.jpg`,
+    type: "PHOTO" as const,
+    position,
+  }));
+
   const post = await prisma.post.create({
     data: {
-      url: `/uploads/test-post-${++seq}.jpg`,
+      url: slides[0].url,
       type: "PHOTO",
+      media: { create: slides },
       caption: opts.caption ?? null,
       uploaderUserId: opts.uploader.id,
       sceneId: opts.sceneId ?? null,
@@ -215,6 +231,36 @@ export const createPost = async (opts: {
     },
   });
   return post.id;
+};
+
+/**
+ * Insert a listing row directly. POST /listings is multipart; save/browse tests
+ * only need rows.
+ */
+export const createListing = async (opts: {
+  ownerType: "USER" | "BAND" | "VENUE";
+  ownerId: string;
+  title?: string;
+  status?: "ACTIVE" | "CLAIMED" | "CLOSED";
+  deletedAt?: Date;
+}) => {
+  const owner =
+    opts.ownerType === "BAND" ? { createdByBandId: opts.ownerId } :
+    opts.ownerType === "VENUE" ? { createdByVenueId: opts.ownerId } :
+                                 { createdByUserId: opts.ownerId };
+
+  const listing = await prisma.listing.create({
+    data: {
+      title: opts.title ?? `Listing ${++seq}`,
+      description: "Test gear",
+      city: "Austin",
+      state: "TX",
+      status: opts.status ?? "ACTIVE",
+      deletedAt: opts.deletedAt ?? null,
+      ...owner,
+    },
+  });
+  return listing.id;
 };
 
 /** Tag a band with genres by slug, in order (position 0 = primary). */

@@ -58,7 +58,7 @@ export default function ShowMediaGallery({ visible, posts, onClose, onOpenPost, 
                         ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
                         contentContainerStyle={{ paddingBottom: 24 }}
                         renderItem={({ item }) => (
-                            <MediaTile post={item} size={tile} onPress={() => onOpenPost(item.id)} />
+                            <MediaTile post={item} mediaCount={item._count?.media} size={tile} onPress={() => onOpenPost(item.id)} />
                         )}
                     />
                 )}

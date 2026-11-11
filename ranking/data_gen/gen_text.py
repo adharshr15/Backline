@@ -11,16 +11,22 @@ so the script is resumable and re-running it costs nothing.
     python -m data_gen.gen_text --mode sync --limit 20   # quick look at a few per kind
     python -m data_gen.gen_text                          # everything, via Message Batches (50% cheaper)
     python -m data_gen.gen_text --resume                 # collect a batch submitted earlier
+    python -m data_gen.gen_text --mode cli               # via Claude Code + claude.ai login, no API key
 
-Credentials come from the environment (ANTHROPIC_API_KEY or an `ant auth login` profile).
+API modes read credentials from the environment (ANTHROPIC_API_KEY or an `ant auth login`
+profile). --mode cli shells out to `claude -p` (found on PATH, in the VS Code extension,
+or via CLAUDE_CLI), so it counts against your subscription's usage limits instead.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -153,10 +159,16 @@ def parse_items(kind: str, chunk: list[dict], message) -> list[dict]:
         items = json.loads(text)["items"]
     except (json.JSONDecodeError, KeyError, TypeError):
         return []
+    return validate_items(kind, chunk, items)
+
+
+def validate_items(kind: str, chunk: list[dict], items) -> list[dict]:
+    if not isinstance(items, list):
+        return []
     wanted = {e["id"] for e in chunk}
     rows = []
     for item in items:
-        if item.get("id") in wanted and all(isinstance(item.get(f), str) and item[f].strip() for f in KINDS[kind].fields):
+        if isinstance(item, dict) and item.get("id") in wanted and all(isinstance(item.get(f), str) and item[f].strip() for f in KINDS[kind].fields):
             rows.append({"id": item["id"], **{f: item[f].strip() for f in KINDS[kind].fields}})
             wanted.discard(item["id"])
     return rows
@@ -195,6 +207,74 @@ def run_sync(client, requests, model: str, existing: list[dict]) -> None:
             rows = parse_items(kind, chunk, message)
             append_cache(rows, existing)
             print(f"{kind}: {len(rows)}/{len(chunk)} written")
+
+
+class CliError(RuntimeError):
+    """The Claude Code CLI reported an error (often a subscription usage limit)."""
+
+
+def find_claude_cli() -> str | None:
+    """CLAUDE_CLI, then `claude` on PATH, then the newest VS Code extension binary."""
+    if os.environ.get("CLAUDE_CLI"):
+        return os.environ["CLAUDE_CLI"]
+    if found := shutil.which("claude"):
+        return found
+    exts = Path.home() / ".vscode" / "extensions"
+    bins = sorted(exts.glob("anthropic.claude-code-*/resources/native-binary/claude*"), key=lambda p: p.stat().st_mtime)
+    return str(bins[-1]) if bins else None
+
+
+def cli_args(kind: str, chunk: list[dict], model: str, exe: str) -> tuple[list[str], str]:
+    """argv + stdin for one `claude -p` structured-output call (no tools, nothing persisted)."""
+    params = request_params(kind, chunk, model)
+    argv = [exe, "-p", "--model", model, "--output-format", "json",
+            "--json-schema", json.dumps(KINDS[kind].schema()), "--system-prompt", SYSTEM,
+            "--tools", "", "--effort", "low", "--no-session-persistence"]
+    return argv, params["messages"][0]["content"]
+
+
+def parse_cli_output(kind: str, chunk: list[dict], stdout: str) -> list[dict]:
+    try:
+        out = json.loads(stdout)
+    except json.JSONDecodeError as e:
+        raise CliError(f"unreadable CLI output: {stdout[:200]!r}") from e
+    if out.get("is_error"):
+        raise CliError(str(out.get("result") or out.get("subtype") or "CLI error"))
+    structured = out.get("structured_output")
+    return validate_items(kind, chunk, structured.get("items")) if isinstance(structured, dict) else []
+
+
+def run_cli(requests, model: str, existing: list[dict], workers: int) -> int:
+    """Generate through the Claude Code CLI, i.e. a claude.ai subscription login. Stops on
+    the first CLI error (usually the usage limit); re-run later to continue."""
+    exe = find_claude_cli()
+    if not exe:
+        print("Claude Code CLI not found: install it or set CLAUDE_CLI to its path.", file=sys.stderr)
+        return 1
+
+    def call(req):
+        _, kind, chunk = req
+        argv, stdin = cli_args(kind, chunk, model, exe)
+        p = subprocess.run(argv, input=stdin, capture_output=True, text=True, encoding="utf8", timeout=600)
+        if p.returncode != 0 and not p.stdout.strip():
+            raise CliError(p.stderr.strip()[:300] or f"exit code {p.returncode}")
+        return kind, chunk, parse_cli_output(kind, chunk, p.stdout)
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(call, r) for r in requests]
+        try:
+            for fut in as_completed(futures):
+                kind, chunk, rows = fut.result()
+                append_cache(rows, existing)
+                done += 1
+                print(f"[{done}/{len(requests)}] {kind}: {len(rows)}/{len(chunk)} written")
+        except (CliError, subprocess.TimeoutExpired) as e:
+            for f in futures:
+                f.cancel()
+            print(f"Stopped after {done} request(s): {e}\nRe-run the same command to continue.", file=sys.stderr)
+            return 1
+    return 0
 
 
 def submit_batch(client, requests, model: str) -> None:
@@ -236,7 +316,9 @@ def collect_batch(client, entities: list[dict], existing: list[dict], poll_secon
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["batch", "sync"], default="batch")
+    ap.add_argument("--mode", choices=["batch", "sync", "cli"], default="batch",
+                    help="cli = Claude Code CLI with your claude.ai login (no API key)")
+    ap.add_argument("--workers", type=int, default=2, help="parallel CLI calls in --mode cli")
     ap.add_argument("--kinds", default="BAND,VENUE,USER,SHOW,LISTING")
     ap.add_argument("--limit", type=int, default=None, help="max uncached entities per kind")
     ap.add_argument("--model", default=DEFAULT_MODEL)
@@ -269,6 +351,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(requests)} request(s) covering {n_entities} uncached entities ({', '.join(kinds)}), model {args.model}.")
     if args.estimate or not requests:
         return 0
+    if args.mode == "cli":
+        return run_cli(requests, args.model, existing, args.workers)
 
     import anthropic
     client = anthropic.Anthropic()

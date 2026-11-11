@@ -12,11 +12,12 @@ Learned search and Home-feed ranking for Backline. See the project proposal for 
    npm run seed:research -- --export-only --now=2026-11-09T18:00:00Z
    ```
    Writes `ranking/data/{manifest.json,entities.jsonl,interactions.jsonl,taste_profiles.json}`.
-3. In `ranking/` (needs `ANTHROPIC_API_KEY`):
+3. In `ranking/` (needs `ANTHROPIC_API_KEY`, or use `--mode cli`):
    ```
    pip install -r requirements.txt
    python -m data_gen.gen_text --mode sync --limit 10   # spot-check a few per kind
    python -m data_gen.gen_text                          # the rest, via Message Batches
+   python -m data_gen.gen_text --mode cli               # or: no API key, uses your claude.ai login via Claude Code
    ```
    Appends LLM-written text to `data/text_cache.jsonl` (committed: LLM output is not reproducible).
 4. Back in `backend/`, load everything (TRUNCATEs the research DB):

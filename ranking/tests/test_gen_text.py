@@ -44,3 +44,27 @@ def test_dedupe_keeps_bio_but_drops_taken_name():
     rows = g.dedupe_names([{"id": "a", "name": "Same", "bio": "1"}, {"id": "b", "name": "same", "bio": "2"}],
                           existing=[])
     assert rows == [{"id": "a", "name": "Same", "bio": "1"}, {"id": "b", "bio": "2"}]
+
+
+def test_cli_args_pin_model_schema_and_disable_tools():
+    argv, stdin = g.cli_args("SHOW", [SHOW], "claude-haiku-5-5", "claude")
+    assert argv[:2] == ["claude", "-p"]
+    opt = lambda flag: argv[argv.index(flag) + 1]
+    assert opt("--model") == "claude-haiku-5-5" and opt("--output-format") == "json" and opt("--tools") == ""
+    assert json.loads(opt("--json-schema")) == g.KINDS["SHOW"].schema()
+    assert opt("--system-prompt") == g.SYSTEM and "--no-session-persistence" in argv
+    assert "Tmpl" in stdin
+
+
+def test_parse_cli_output_validates_like_api_path():
+    out = json.dumps({"is_error": False, "structured_output": {"items": [{"id": "rs_s_1", "notes": " ok "}, {"id": "zz", "notes": "x"}]}})
+    assert g.parse_cli_output("SHOW", [SHOW], out) == [{"id": "rs_s_1", "notes": "ok"}]
+    assert g.parse_cli_output("SHOW", [SHOW], json.dumps({"is_error": False, "result": "no json"})) == []
+
+
+def test_parse_cli_output_raises_on_cli_error_so_the_run_stops():
+    import pytest
+    with pytest.raises(g.CliError, match="usage limit"):
+        g.parse_cli_output("SHOW", [SHOW], json.dumps({"is_error": True, "result": "Claude usage limit reached"}))
+    with pytest.raises(g.CliError):
+        g.parse_cli_output("SHOW", [SHOW], "not json")

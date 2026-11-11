@@ -8,3 +8,11 @@ results/*.tmp
 __pycache__/
 .pytest_cache/
 .venv/
+# LLM-made evaluation inputs are not reproducible: keep them in git.
+!data/queries.jsonl
+!data/pool.json
+!data/judgments.jsonl
+!data/hand_sample.json
+!data/hand_labels.jsonl
+results/*
+!results/*.csv

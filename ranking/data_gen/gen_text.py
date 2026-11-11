@@ -21,14 +21,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import shutil
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
+
+from .llm import CliError, cli_argv, find_claude_cli, parse_cli_json
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENTITIES = DATA / "entities.jsonl"
@@ -209,39 +209,14 @@ def run_sync(client, requests, model: str, existing: list[dict]) -> None:
             print(f"{kind}: {len(rows)}/{len(chunk)} written")
 
 
-class CliError(RuntimeError):
-    """The Claude Code CLI reported an error (often a subscription usage limit)."""
-
-
-def find_claude_cli() -> str | None:
-    """CLAUDE_CLI, then `claude` on PATH, then the newest VS Code extension binary."""
-    if os.environ.get("CLAUDE_CLI"):
-        return os.environ["CLAUDE_CLI"]
-    if found := shutil.which("claude"):
-        return found
-    exts = Path.home() / ".vscode" / "extensions"
-    bins = sorted(exts.glob("anthropic.claude-code-*/resources/native-binary/claude*"), key=lambda p: p.stat().st_mtime)
-    return str(bins[-1]) if bins else None
-
-
 def cli_args(kind: str, chunk: list[dict], model: str, exe: str) -> tuple[list[str], str]:
-    """argv + stdin for one `claude -p` structured-output call (no tools, nothing persisted)."""
-    params = request_params(kind, chunk, model)
-    argv = [exe, "-p", "--model", model, "--output-format", "json",
-            "--json-schema", json.dumps(KINDS[kind].schema()), "--system-prompt", SYSTEM,
-            "--tools", "", "--effort", "low", "--no-session-persistence"]
-    return argv, params["messages"][0]["content"]
+    """argv + stdin for one `claude -p` structured-output call."""
+    return cli_argv(exe, model, KINDS[kind].schema(), SYSTEM), request_params(kind, chunk, model)["messages"][0]["content"]
 
 
 def parse_cli_output(kind: str, chunk: list[dict], stdout: str) -> list[dict]:
-    try:
-        out = json.loads(stdout)
-    except json.JSONDecodeError as e:
-        raise CliError(f"unreadable CLI output: {stdout[:200]!r}") from e
-    if out.get("is_error"):
-        raise CliError(str(out.get("result") or out.get("subtype") or "CLI error"))
-    structured = out.get("structured_output")
-    return validate_items(kind, chunk, structured.get("items")) if isinstance(structured, dict) else []
+    structured = parse_cli_json(stdout)
+    return validate_items(kind, chunk, structured.get("items")) if structured else []
 
 
 def run_cli(requests, model: str, existing: list[dict], workers: int) -> int:

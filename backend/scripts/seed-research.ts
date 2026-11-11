@@ -16,6 +16,7 @@
 //   entities.jsonl       one line per profile/show/listing/post (attributes for gen_text.py)
 //   interactions.jsonl   the timestamped interaction log (training data)
 //   taste_profiles.json  hidden ground truth -- rankers must never read it
+//   genres.json, cities.json  lookups for the search corpus
 // If <out>/text_cache.jsonl exists (written by ranking/data_gen/gen_text.py), its
 // LLM-written names, bios, notes and descriptions replace the templated text.
 import dotenv from 'dotenv';
@@ -27,6 +28,7 @@ import {
   type ResearchOptions, type ResearchPlan, type Ref, type TextOverride,
 } from './seed/research';
 import { RESEARCH_CITIES } from './seed/research-fixtures';
+import { GENRE_SEED } from '../src/lib/genres.seed';
 
 const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -57,11 +59,14 @@ function exportFiles(plan: ResearchPlan, outDir: string, manifest: object) {
       lineup: s.lineup.map(id => ({ id, name: bandName.get(id) })),
       venue: s.venueId ? { id: s.venueId, name: venueName.get(s.venueId) } : { name: s.venueName }, notes: s.notes,
     })),
-    ...plan.listings.map(l => ({ kind: 'LISTING', id: l.id, city: l.city, category: l.category, listingKind: l.kind, price: l.price, title: l.title, description: l.description })),
+    ...plan.listings.map(l => ({ kind: 'LISTING', id: l.id, city: l.city, category: l.category, listingKind: l.kind, price: l.price, status: l.status, lat: l.latitude, lng: l.longitude, title: l.title, description: l.description })),
     ...plan.posts.map(p => ({ kind: 'POST', id: p.id, owner: p.owner, city: p.city, showId: p.showId, caption: p.caption, createdAt: p.createdAt })),
   ]);
   jsonl('interactions.jsonl', plan.events);
   fs.writeFileSync(path.join(outDir, 'taste_profiles.json'), JSON.stringify(plan.tasteProfiles));
+  // Lookups for the search corpus: genre names/aliases and city -> state/coords.
+  fs.writeFileSync(path.join(outDir, 'genres.json'), JSON.stringify(GENRE_SEED));
+  fs.writeFileSync(path.join(outDir, 'cities.json'), JSON.stringify(RESEARCH_CITIES));
 }
 
 async function load(plan: ResearchPlan) {

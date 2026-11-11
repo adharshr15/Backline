@@ -32,6 +32,38 @@ ground truth: rankers must never read it.
 Generator knobs for the robustness study: `--seed`, `--popularity-bias`, `--noise`,
 `--local-bias`, `--scale`.
 
+## Setup
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv/Scripts/python -m pip install -r requirements.txt
+```
+Run everything below from `ranking/` with `.venv/Scripts/python`. The MiniLM model is
+downloaded to `models/hf/` and document embeddings are cached in `data/cache/`.
+
+## Phase 2: search baselines and labels
+
+Do this **after** the LLM text is in `text_cache.jsonl` and re-exported (Phase 1, steps 3-4
+with `--export-only`): name and typo queries are built from entity names, so changing the
+text afterwards invalidates the queries and every label.
+
+```
+python -m data_gen.gen_queries        # 600 queries, 5 intents, 60/20/20 split -> data/queries.jsonl
+python -m data_gen.pool               # top-30 of every baseline + seed      -> data/pool.json
+python -m data_gen.judge              # LLM grades 0-4 (Sonnet, resumable)   -> data/judgments.jsonl
+python -m data_gen.hand_label         # you grade 150 pairs; --kappa reports weighted Cohen's kappa
+python -m eval.search_eval            # NDCG@10, MRR, Recall@50 per system x intent -> results/
+```
+All LLM steps default to `--mode cli` (claude.ai login via Claude Code); `--mode api` uses
+`ANTHROPIC_API_KEY`. `gen_queries --force` moves the old pool and labels to `data/stale-*/`.
+To add a system to the pool later (legacy Express, a trained model), save its run as JSON
+`{qid: [doc keys]}` and pass it with `pool --runs`; only new pairs get judged.
+
+Baselines (`backline_rank/systems.py`): BM25F, pg_trgm-equivalent trigram, MiniLM, and
+reciprocal-rank fusion of BM25F with each. The legacy heuristic is measured through the
+real `/search` endpoint once the research database is loaded.
+
 ## Tests
 
 `python -m pytest tests` here; `npm run test:unit` in `backend/` covers the generator.

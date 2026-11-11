@@ -64,6 +64,18 @@ Baselines (`backline_rank/systems.py`): BM25F, pg_trgm-equivalent trigram, MiniL
 reciprocal-rank fusion of BM25F with each. The legacy heuristic is measured through the
 real `/search` endpoint once the research database is loaded.
 
+## Phase 3: learning to rank for search
+
+```
+python -m train.search                # tune LambdaMART on val; test-split comparison + ablations
+```
+Features (`backline_rank/features.py`, ~30 in 7 groups for ablation): per-field BM25F,
+exact/prefix name match, trigram similarity, MiniLM cosine, viewer city/state/distance,
+city named in the query, follower and engagement counts as of `now`, follow-graph hops,
+entity type, query kind words, days until show, price. Models: LightGBM lambdarank,
+pointwise LightGBM regression, RankSVM. Writes `results/ltr_{test,ablation,importance}.csv`
+and `models/search_lambdamart.txt`.
+
 ## Tests
 
 `python -m pytest tests` here; `npm run test:unit` in `backend/` covers the generator.

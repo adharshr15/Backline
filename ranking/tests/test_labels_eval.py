@@ -82,3 +82,9 @@ def test_weighted_kappa():
     a = [0, 1, 2, 3, 4, 4, 2]
     assert hand_label.weighted_kappa(a, a) == pytest.approx(1.0)
     assert hand_label.weighted_kappa([0, 0, 4, 4], [4, 4, 0, 0]) < 0
+
+
+def test_judge_limit_spreads_over_split_and_intent():
+    qs = {f"q{i}": {"split": ("train", "test")[i % 2], "intent": ("name", "gear", "typo")[i // 2 % 3]} for i in range(12)}
+    first = judge.spread(list(qs), qs)[:6]
+    assert {(qs[q]["split"], qs[q]["intent"]) for q in first} == {(s, i) for s in ("train", "test") for i in ("name", "gear", "typo")}

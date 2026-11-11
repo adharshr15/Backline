@@ -6,11 +6,12 @@ the run is resumable and only new pool entries are ever judged.
 
     python -m data_gen.judge                    # Claude Code CLI (claude.ai login)
     python -m data_gen.judge --mode api         # Messages API instead
-    python -m data_gen.judge --limit 5          # first 5 pending queries (spot check)
+    python -m data_gen.judge --limit 30         # 30 pending queries across splits x intents (spot check)
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import subprocess
 import sys
@@ -77,6 +78,15 @@ def pending(pool: dict[str, list[str]], judged: list[dict]) -> dict[str, list[st
     return {qid: keys for qid, keys in out.items() if keys}
 
 
+def spread(qids: list[str], queries: dict[str, dict]) -> list[str]:
+    """Round-robin over (split, intent) so a --limit sample covers every stratum."""
+    buckets: dict[tuple, list[str]] = {}
+    for qid in qids:
+        buckets.setdefault((queries[qid]["split"], queries[qid]["intent"]), []).append(qid)
+    lists = list(buckets.values())
+    return [q for tier in itertools.zip_longest(*lists) for q in tier if q is not None]
+
+
 def qrels(judged: list[dict]) -> dict[str, dict[str, int]]:
     out: dict[str, dict[str, int]] = {}
     for r in judged:
@@ -98,7 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     queries = {q["qid"]: q for q in load_jsonl(QUERIES)}
     by_key = {d.key: d for d in load_corpus()}
     todo = pending(json.loads(POOL.read_text(encoding="utf8")), load_jsonl(JUDGMENTS) if JUDGMENTS.exists() else [])
-    todo = dict(list(todo.items())[:args.limit]) if args.limit else todo
+    if args.limit:
+        todo = {qid: todo[qid] for qid in spread(list(todo), queries)[:args.limit]}
     print(f"{sum(map(len, todo.values()))} pairs to judge across {len(todo)} queries with {args.model}.")
     if not todo:
         return 0

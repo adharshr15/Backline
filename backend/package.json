@@ -23,7 +23,9 @@
     "migrate": "node scripts/migrate.cjs",
     "seed:test": "tsx scripts/seed-test-data.ts",
     "research:db": "node scripts/migrate-test-db.mjs .env.research",
-    "seed:research": "tsx scripts/seed-research.ts"
+    "seed:research": "tsx scripts/seed-research.ts",
+    "research:export": "tsx scripts/seed-research.ts --export-only --now=2026-11-09T18:00:00Z",
+    "research:load": "tsx scripts/seed-research.ts --now=2026-11-09T18:00:00Z"
   },
   "keywords": [],
   "author": "",

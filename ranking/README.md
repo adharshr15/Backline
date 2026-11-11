@@ -9,7 +9,7 @@ Learned search and Home-feed ranking for Backline. See the project proposal for 
 2. In `backend/`:
    ```
    npm run research:db                                        # apply migrations
-   npm run seed:research -- --export-only --now=2026-11-09T18:00:00Z
+   npm run research:export   # pinned --now=2026-11-09T18:00:00Z
    ```
    Writes `ranking/data/{manifest.json,entities.jsonl,interactions.jsonl,taste_profiles.json}`.
 3. In `ranking/` (needs `ANTHROPIC_API_KEY`, or use `--mode cli`):
@@ -22,7 +22,7 @@ Learned search and Home-feed ranking for Backline. See the project proposal for 
    Appends LLM-written text to `data/text_cache.jsonl` (committed: LLM output is not reproducible).
 4. Back in `backend/`, load everything (TRUNCATEs the research DB):
    ```
-   npm run seed:research -- --now=2026-11-09T18:00:00Z
+   npm run research:load     # same pinned --now
    ```
 
 Pass the same `--now` (and generator options) every time so ids, timestamps and the

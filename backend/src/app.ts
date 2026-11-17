@@ -20,6 +20,7 @@ import metricsRoutes from './routes/metrics.routes'
 import feedRoutes from './routes/feed.routes'
 import notificationRoutes from './routes/notification.routes'
 import { generalRateLimiter } from './middlewares/rateLimit.middleware'
+import { devCors } from './middlewares/cors.middleware'
 import { errorHandler, notFound } from './middlewares/error.middleware'
 import { requireEnv } from './lib/env'
 
@@ -29,6 +30,9 @@ requireEnv()
 const app = express()
 
 app.disable('x-powered-by')
+
+// Before the limiter: a browser preflight should not spend the request budget.
+app.use(devCors)
 
 app.use(express.json({ limit: '1mb' }))
 

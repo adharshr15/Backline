@@ -94,6 +94,26 @@ For the robustness study, export alternative corpora from `backend/` with
 `npx tsx scripts/seed-research.ts --export-only --now=2026-11-09T18:00:00Z --noise=1.2 --out=../ranking/data-noise12`
 (copy `text_cache.jsonl` there first if you want LLM text), then pass `--data`.
 
+Robustness: `python -m train.robustness` exports each generator variant to
+`data-variants/<tag>/` (noise 1.2, popularity bias 2, local bias 0.5, seed 7), re-runs the
+feed experiment on it, and writes `results/feed_robustness.csv`.
+
+## Phase 5: ranking service
+
+```
+uvicorn service.app:create_default --factory --port 8700   # RANKING_EMBED=0 to skip MiniLM
+```
+Loads `models/search_lambdamart.txt` and `models/feed_lgbm.txt` (from `train.search` /
+`train.feed`) over the exported corpus. It only returns ranked `(type, id, score)`; the
+backend keeps auth, visibility checks and hydration, and falls back to its heuristics
+when the service is down or slow. Bind it to localhost.
+
+- `POST /search {q, viewer?, types?, city?, state?, limit, offset}`
+- `POST /feed {viewer, pool: ["post:<id>", "show:<id>"], expand, limit}`: reorders the
+  backend's Home-feed pool; with `expand` it also adds ALS/content/popular items.
+  Unknown keys stay, unscored, after the ranked ones.
+- `GET /health`, `POST /reload`
+
 ## Tests
 
 `python -m pytest tests` here; `npm run test:unit` in `backend/` covers the generator.

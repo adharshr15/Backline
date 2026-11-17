@@ -7,7 +7,6 @@
 """
 from __future__ import annotations
 
-import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -38,7 +37,6 @@ class ALS:
 
     def __init__(self, state: State, factors: int = 48, iterations: int = 15, regularization: float = 0.05,
                  alpha: float = 10.0, seed: int = 670):
-        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
         from implicit.cpu.als import AlternatingLeastSquares
 
         world = state.world
@@ -62,7 +60,10 @@ class ALS:
                               shape=(len(self.users), len(self.profiles)))
         self.model = AlternatingLeastSquares(factors=factors, iterations=iterations, regularization=regularization,
                                              random_state=seed, num_threads=1)
-        self.model.fit(m, show_progress=False)
+        from threadpoolctl import threadpool_limits
+
+        with threadpool_limits(1, "blas"):  # implicit's recommendation; avoids oversubscription
+            self.model.fit(m, show_progress=False)
         self.uf, self.pf = np.asarray(self.model.user_factors), np.asarray(self.model.item_factors)
         self.profile_keys = sorted(self.profiles, key=self.profiles.get)
 

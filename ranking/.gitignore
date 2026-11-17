@@ -16,3 +16,4 @@ __pycache__/
 !data/hand_labels.jsonl
 results/*
 !results/*.csv
+data-variants/

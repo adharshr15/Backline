@@ -116,7 +116,10 @@
 "show:rs_s_4844",
 "show:rs_s_4079",
 "show:rs_s_4222",
-"show:rs_s_5493"
+"show:rs_s_5493",
+"show:rs_s_9835",
+"show:rs_s_60",
+"show:rs_s_9873"
 ],
 "q0002": [
 "venue:rs_v_348",
@@ -1289,7 +1292,9 @@
 "listing:rs_l_1695",
 "listing:rs_l_1936",
 "listing:rs_l_2277",
-"listing:rs_l_2475"
+"listing:rs_l_2475",
+"listing:rs_l_2930",
+"listing:rs_l_2765"
 ],
 "q0023": [
 "venue:rs_v_390",
@@ -1348,7 +1353,13 @@
 "user:rs_u_1113",
 "user:rs_u_1757",
 "user:rs_u_1465",
-"user:rs_u_1618"
+"user:rs_u_1618",
+"show:rs_s_9559",
+"show:rs_s_9607",
+"show:rs_s_9534",
+"show:rs_s_7692",
+"show:rs_s_7853",
+"show:rs_s_7972"
 ],
 "q0024": [
 "band:rs_b_2121",
@@ -1654,7 +1665,12 @@
 "show:rs_s_2761",
 "band:rs_b_4902",
 "user:rs_u_919",
-"user:rs_u_1403"
+"user:rs_u_1403",
+"show:rs_s_8467",
+"show:rs_s_8717",
+"show:rs_s_8126",
+"show:rs_s_5635",
+"show:rs_s_5577"
 ],
 "q0030": [
 "band:rs_b_61",
@@ -1833,7 +1849,12 @@
 "show:rs_s_5729",
 "show:rs_s_4185",
 "show:rs_s_5708",
-"show:rs_s_6398"
+"show:rs_s_6398",
+"show:rs_s_9839",
+"show:rs_s_9743",
+"show:rs_s_9257",
+"show:rs_s_9246",
+"show:rs_s_9240"
 ],
 "q0033": [
 "venue:rs_v_72",
@@ -2029,7 +2050,19 @@
 "band:rs_b_4968",
 "band:rs_b_4990",
 "band:rs_b_3862",
-"band:rs_b_3510"
+"band:rs_b_3510",
+"band:rs_b_3267",
+"band:rs_b_3628",
+"band:rs_b_4800",
+"band:rs_b_2935",
+"band:rs_b_4504",
+"band:rs_b_3098",
+"band:rs_b_3054",
+"band:rs_b_4950",
+"band:rs_b_4471",
+"band:rs_b_4249",
+"band:rs_b_4688",
+"band:rs_b_2470"
 ],
 "q0036": [
 "band:rs_b_914",
@@ -2924,7 +2957,8 @@
 "listing:rs_l_1986",
 "listing:rs_l_1977",
 "listing:rs_l_1926",
-"listing:rs_l_2884"
+"listing:rs_l_2884",
+"listing:rs_l_1978"
 ],
 "q0052": [
 "user:rs_u_1531",
@@ -3203,7 +3237,18 @@
 "band:rs_b_2711",
 "band:rs_b_3342",
 "band:rs_b_3485",
-"band:rs_b_4959"
+"band:rs_b_4959",
+"band:rs_b_2270",
+"band:rs_b_3961",
+"band:rs_b_4394",
+"band:rs_b_3190",
+"band:rs_b_2605",
+"band:rs_b_2054",
+"band:rs_b_2053",
+"band:rs_b_1731",
+"band:rs_b_3272",
+"band:rs_b_1944",
+"band:rs_b_3392"
 ],
 "q0057": [
 "venue:rs_v_84",
@@ -4968,7 +5013,8 @@
 "show:rs_s_1196",
 "band:rs_b_2436",
 "band:rs_b_786",
-"band:rs_b_343"
+"band:rs_b_343",
+"show:rs_s_5310"
 ],
 "q0085": [
 "band:rs_b_3331",
@@ -5346,7 +5392,8 @@
 "listing:rs_l_1952",
 "listing:rs_l_848",
 "listing:rs_l_2173",
-"listing:rs_l_2050"
+"listing:rs_l_2050",
+"listing:rs_l_2840"
 ],
 "q0091": [
 "band:rs_b_282",
@@ -5635,7 +5682,10 @@
 "band:rs_b_4842",
 "show:rs_s_1928",
 "show:rs_s_5885",
-"band:rs_b_1265"
+"band:rs_b_1265",
+"band:rs_b_4046",
+"band:rs_b_4153",
+"band:rs_b_4059"
 ],
 "q0096": [
 "band:rs_b_4184",
@@ -6228,7 +6278,23 @@
 "show:rs_s_107",
 "show:rs_s_8828",
 "band:rs_b_3933",
-"band:rs_b_2099"
+"band:rs_b_2099",
+"band:rs_b_1657",
+"band:rs_b_2310",
+"band:rs_b_2601",
+"band:rs_b_1271",
+"band:rs_b_3480",
+"band:rs_b_2352",
+"band:rs_b_3096",
+"band:rs_b_2187",
+"band:rs_b_1059",
+"band:rs_b_2729",
+"band:rs_b_2825",
+"band:rs_b_1818",
+"band:rs_b_2557",
+"band:rs_b_2258",
+"band:rs_b_1387",
+"band:rs_b_3323"
 ],
 "q0106": [
 "user:rs_u_316",
@@ -6394,7 +6460,16 @@
 "show:rs_s_6677",
 "band:rs_b_348",
 "show:rs_s_3829",
-"band:rs_b_1340"
+"band:rs_b_1340",
+"band:rs_b_4463",
+"band:rs_b_4881",
+"band:rs_b_4787",
+"band:rs_b_4840",
+"band:rs_b_4439",
+"band:rs_b_4052",
+"band:rs_b_4381",
+"band:rs_b_4154",
+"band:rs_b_4774"
 ],
 "q0109": [
 "venue:rs_v_150",
@@ -6504,7 +6579,8 @@
 "listing:rs_l_1976",
 "listing:rs_l_2892",
 "listing:rs_l_2777",
-"listing:rs_l_2727"
+"listing:rs_l_2727",
+"listing:rs_l_2614"
 ],
 "q0111": [
 "band:rs_b_2347",
@@ -6546,7 +6622,8 @@
 "show:rs_s_6324",
 "show:rs_s_1984",
 "show:rs_s_2011",
-"venue:rs_v_125"
+"venue:rs_v_125",
+"band:rs_b_3763"
 ],
 "q0112": [
 "band:rs_b_3014",
@@ -6766,7 +6843,26 @@
 "venue:rs_v_136",
 "band:rs_b_1352",
 "band:rs_b_4665",
-"band:rs_b_3430"
+"band:rs_b_3430",
+"band:rs_b_1854",
+"band:rs_b_1646",
+"band:rs_b_1308",
+"band:rs_b_2248",
+"band:rs_b_1758",
+"band:rs_b_2064",
+"band:rs_b_1250",
+"venue:rs_v_398",
+"venue:rs_v_246",
+"show:rs_s_7683",
+"show:rs_s_2230",
+"show:rs_s_2647",
+"show:rs_s_2518",
+"band:rs_b_2072",
+"band:rs_b_1409",
+"band:rs_b_2207",
+"band:rs_b_2375",
+"band:rs_b_1282",
+"band:rs_b_2137"
 ],
 "q0115": [
 "band:rs_b_4992",
@@ -6963,7 +7059,15 @@
 "band:rs_b_3937",
 "show:rs_s_670",
 "show:rs_s_4936",
-"show:rs_s_8256"
+"show:rs_s_8256",
+"band:rs_b_4047",
+"band:rs_b_3868",
+"venue:rs_v_69",
+"show:rs_s_395",
+"show:rs_s_1027",
+"show:rs_s_74",
+"show:rs_s_4810",
+"show:rs_s_151"
 ],
 "q0118": [
 "user:rs_u_407",
@@ -7004,7 +7108,12 @@
 "user:rs_u_1643",
 "user:rs_u_1337",
 "band:rs_b_3973",
-"user:rs_u_1455"
+"user:rs_u_1455",
+"band:rs_b_805",
+"band:rs_b_354",
+"band:rs_b_550",
+"user:rs_u_1782",
+"user:rs_u_1597"
 ],
 "q0119": [
 "band:rs_b_3930",

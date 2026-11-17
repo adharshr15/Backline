@@ -12,6 +12,8 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { useTabHref } from '@/hooks/use-tab-href';
 import { Fonts } from '@/constants/theme';
 import { getHomeFeed, FeedItem, FeedPage, FeedProfileType } from '@/services/feed.service';
+import RankerToggle from '@/components/dev/ranker-toggle';
+import { Ranker, useRanker } from '@/hooks/use-ranker';
 import { getMyConversations, getMyInvites, ParticipantType } from '@/services/conversation.service';
 import { getFollowedScenes } from '@/services/scene.service';
 import { getUnreadNotificationCount } from '@/services/notification.service';
@@ -39,6 +41,8 @@ export default function HomeScreen() {
     const [hasUnread, setHasUnread] = useState(false);
     const [hasUnreadNotifs, setHasUnreadNotifs] = useState(false);
     const [sceneCount, setSceneCount] = useState(0);
+    const ranker = useRanker();
+    const [feedRanker, setFeedRanker] = useState<Ranker | null>(null);
 
     const accountType = (
         activeProfile?.accountType === 'BAND'  ? 'BAND' :
@@ -51,7 +55,7 @@ export default function HomeScreen() {
 
     // Switching profile starts a fresh feed. Reset during render, not in an effect:
     // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-    const feedKey = profileId ? `${profileType}:${profileId}` : '';
+    const feedKey = profileId ? `${profileType}:${profileId}:${ranker ?? ''}` : '';
     const [loadedFor, setLoadedFor] = useState(feedKey);
     if (loadedFor !== feedKey) {
         setLoadedFor(feedKey);
@@ -63,13 +67,14 @@ export default function HomeScreen() {
     const fetchFirstPage = useCallback(async (): Promise<FeedPage | null> => {
         if (!profileId) return null;
         getFollowedScenes(profileId, profileType).then(s => setSceneCount(s.length)).catch(() => {});
-        return getHomeFeed(profileType, profileId);
-    }, [profileId, profileType]);
+        return getHomeFeed(profileType, profileId, null, ranker);
+    }, [profileId, profileType, ranker]);
 
     const applyFirstPage = (page: FeedPage | null) => {
         if (!page) return;
         setItems(page.items);
         setCursor(page.nextCursor);
+        setFeedRanker(page.ranker ?? null);
     };
 
     // The feed loads per profile and on pull-to-refresh, not on every focus, so
@@ -143,6 +148,11 @@ export default function HomeScreen() {
                         as {activeProfile?.name} ({TYPE_LABEL[activeProfile?.accountType ?? 'USER']})
                         {sceneCount > 0 ? ` · ${sceneCount} scene${sceneCount !== 1 ? 's' : ''}` : ''}
                     </ThemedText>
+                    {__DEV__ && (
+                        <View style={styles.devRow}>
+                            <RankerToggle answered={feedRanker} />
+                        </View>
+                    )}
                 </View>
                 <View style={styles.headerIcons}>
                     <TouchableOpacity onPress={() => router.push(tabHref('notifications'))} style={styles.dmBtn}>
@@ -204,6 +214,7 @@ const styles = StyleSheet.create({
         marginBottom: 0,
     },
     headerIcons: { flexDirection: 'row', gap: 10 },
+    devRow: { marginTop: 6 },
     dmBtn: { paddingTop: 10, paddingLeft: 8 },
     unreadDot: {
         position: 'absolute',

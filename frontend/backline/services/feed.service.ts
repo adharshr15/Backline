@@ -1,6 +1,7 @@
 import api from './api';
 import { Post, ProfilePreview } from './post.service';
 import { Show } from './show.service';
+import type { Ranker } from '@/hooks/use-ranker';
 
 export type FeedProfileType = 'user' | 'band' | 'venue';
 export type FeedProfile = ProfilePreview;
@@ -30,16 +31,22 @@ export interface FeedPage {
     items: FeedItem[];
     /** Pass back for the next page; null once the feed is exhausted. */
     nextCursor: string | null;
+    /** Which ranker ordered this page (learned can fall back to legacy). */
+    ranker?: Ranker;
 }
 
-/** The Home feed (GET /feed): posts and upcoming shows, newest activity first. */
+/**
+ * The Home feed (GET /feed): posts and upcoming shows. `ranker` only matters on
+ * the first page -- the cursor carries it after that.
+ */
 export const getHomeFeed = async (
     profileType: FeedProfileType,
     profileId: string,
     cursor?: string | null,
+    ranker?: Ranker,
 ): Promise<FeedPage> => {
     const res = await api.get('/feed', {
-        params: { profileType, profileId, ...(cursor ? { cursor } : {}) },
+        params: { profileType, profileId, ...(cursor ? { cursor } : ranker ? { ranker } : {}) },
     });
     return res.data;
 };

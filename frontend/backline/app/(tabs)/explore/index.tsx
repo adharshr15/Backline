@@ -16,6 +16,8 @@ import { useTabHref } from '@/hooks/use-tab-href';
 import { useAuth } from '@/context/AuthContext';
 import SectionRail from '@/components/explore/SectionRail';
 import LocationPickerModal from '@/components/marketplace/location-picker-modal';
+import RankerToggle from '@/components/dev/ranker-toggle';
+import { Ranker, useRanker } from '@/hooks/use-ranker';
 import {
     getExplore, getExplorePosts, ExploreSection, ExploreLocation, SeeMore, ProfileType,
 } from '@/services/explore.service';
@@ -29,18 +31,26 @@ const SEARCH_DEBOUNCE_MS = 250;
 /** Posts per grid; matches the backend's BLOCK_SIZE. */
 const POST_BLOCK = 9;
 
+type SearchResultType = 'USER' | 'BAND' | 'VENUE' | 'SHOW' | 'SCENE' | 'LISTING';
+
 type SearchResult = {
     id: string;
+    type: SearchResultType;
     name: string;
     subtitle: string;
     profileImageUrl: string | null;
-    accountType: 'USER' | 'BAND' | 'VENUE';
+    accountType: 'USER' | 'BAND' | 'VENUE' | null;
+    city?: string | null;
+    state?: string | null;
 };
 
-const TYPE_LABEL: Record<string, string> = {
+const TYPE_LABEL: Record<SearchResultType, string> = {
     USER: 'User',
     BAND: 'Band',
     VENUE: 'Venue',
+    SHOW: 'Show',
+    SCENE: 'Scene',
+    LISTING: 'Gear',
 };
 
 const VIEW_SCREEN: Record<string, string> = {
@@ -48,6 +58,9 @@ const VIEW_SCREEN: Record<string, string> = {
     BAND: 'view-band',
     VENUE: 'view-venue',
 };
+
+/** Profiles are round; shows, scenes and gear are square tiles, as elsewhere in the app. */
+const SQUARE_TYPES = new Set<SearchResultType>(['SHOW', 'SCENE', 'LISTING']);
 
 export default function ExploreScreen() {
     const router = useRouter();
@@ -63,6 +76,8 @@ export default function ExploreScreen() {
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [searchLoading, setSearchLoading] = useState(false);
     const searchReqId = useRef(0);
+    const ranker = useRanker();
+    const [searchRanker, setSearchRanker] = useState<Ranker | null>(null);
 
     const [location, setLocation] = useState<{ city: string | null; state: string | null }>({ city: null, state: null });
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -239,9 +254,14 @@ export default function ExploreScreen() {
         const id = ++searchReqId.current;
         const t = setTimeout(async () => {
             try {
-                const res = await api.get('/search', { params: { q: trimmedQuery } });
-                // /search returns an envelope: { results, counts, page, limit, hasMore }.
-                if (id === searchReqId.current) setSearchResults(res.data?.results ?? []);
+                const res = await api.get('/search', {
+                    params: { q: trimmedQuery, ...(ranker ? { ranker } : {}) },
+                });
+                // /search returns an envelope: { results, counts, page, limit, hasMore, ranker }.
+                if (id === searchReqId.current) {
+                    setSearchResults(res.data?.results ?? []);
+                    setSearchRanker(res.data?.ranker ?? null);
+                }
             } catch {
                 if (id === searchReqId.current) setSearchResults([]);
             } finally {
@@ -249,7 +269,7 @@ export default function ExploreScreen() {
             }
         }, SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(t);
-    }, [trimmedQuery]);
+    }, [trimmedQuery, ranker]);
 
     const handleSeeMore = useCallback((section: { title: string; kind: string; seeMore: SeeMore }) => {
         router.push({
@@ -263,10 +283,23 @@ export default function ExploreScreen() {
         });
     }, [router, tabHref]);
 
+    const openResult = (item: SearchResult) => {
+        switch (item.type) {
+            case 'SHOW':
+                return router.push({ pathname: tabHref('show'), params: { id: item.id } });
+            case 'LISTING':
+                return router.push({ pathname: tabHref('listing'), params: { id: item.id } });
+            case 'SCENE':
+                return router.push({ pathname: tabHref('scene'), params: { city: item.city, state: item.state } } as any);
+            default:
+                return router.push(tabHref(`${VIEW_SCREEN[item.type]}/${item.id}`));
+        }
+    };
+
     const renderSearchItem = ({ item }: { item: SearchResult }) => (
         <TouchableOpacity
             style={[styles.searchRow, { borderBottomColor: isDark ? '#2a2a2a' : '#eee' }]}
-            onPress={() => router.push(tabHref(`${VIEW_SCREEN[item.accountType]}/${item.id}`))}
+            onPress={() => openResult(item)}
             activeOpacity={0.7}
         >
             <Image
@@ -275,14 +308,14 @@ export default function ExploreScreen() {
                         ? { uri: `${BASE_URL}${item.profileImageUrl}` }
                         : require('@/assets/images/default/profileImage.png')
                 }
-                style={styles.searchAvatar}
+                style={[styles.searchAvatar, SQUARE_TYPES.has(item.type) && styles.searchTile]}
             />
             <View style={styles.searchRowText}>
                 <ThemedText style={styles.searchName}>{item.name}</ThemedText>
                 <ThemedText style={styles.searchSubtitle}>{item.subtitle}</ThemedText>
             </View>
             <View style={[styles.badge, { backgroundColor: isDark ? '#2a2a2a' : '#f0f0f0' }]}>
-                <ThemedText style={styles.badgeText}>{TYPE_LABEL[item.accountType]}</ThemedText>
+                <ThemedText style={styles.badgeText}>{TYPE_LABEL[item.type] ?? item.type}</ThemedText>
             </View>
         </TouchableOpacity>
     );
@@ -312,7 +345,7 @@ export default function ExploreScreen() {
                 <Ionicons name="search" size={18} color={isDark ? '#888' : '#666'} style={styles.searchIcon} />
                 <TextInput
                     style={[styles.input, { color: textColor }]}
-                    placeholder="Search users, bands, venues..."
+                    placeholder="Search bands, venues, shows, gear..."
                     placeholderTextColor={isDark ? '#666' : '#999'}
                     value={query}
                     onChangeText={setQuery}
@@ -332,12 +365,17 @@ export default function ExploreScreen() {
             {query.length > 0 ? (
                 /* Search mode */
                 <>
+                    {__DEV__ && (
+                        <View style={styles.devRow}>
+                            <RankerToggle answered={searchRanker} />
+                        </View>
+                    )}
                     {!searchLoading && searchResults.length === 0 && (
                         <ThemedText style={styles.empty}>No results for &quot;{query}&quot;</ThemedText>
                     )}
                     <FlatList
                         data={searchResults}
-                        keyExtractor={item => `${item.accountType}-${item.id}`}
+                        keyExtractor={item => `${item.type}-${item.id}`}
                         renderItem={renderSearchItem}
                         keyboardShouldPersistTaps="handled"
                         contentContainerStyle={{ paddingBottom: 24 }}
@@ -432,6 +470,8 @@ const styles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
     },
     searchAvatar: { width: 44, height: 44, borderRadius: 22, marginRight: 12 },
+    searchTile: { borderRadius: 8 },
+    devRow: { paddingHorizontal: 16, marginBottom: 4 },
     searchRowText: { flex: 1 },
     searchName: { fontSize: 15, fontWeight: '600' },
     searchSubtitle: { fontSize: 13, opacity: 0.6, marginTop: 1 },

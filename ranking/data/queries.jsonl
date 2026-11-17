@@ -1,0 +1,600 @@
+{"qid": "q0000", "query": "Lumen Hall", "intent": "name", "seed": "venue:rs_v_149", "source": "template", "viewer": {"id": "rs_u_487", "city": "Dallas"}, "split": "train"}
+{"qid": "q0001", "query": "Sunken", "intent": "name", "seed": "band:rs_b_4628", "source": "template", "viewer": {"id": "rs_u_786", "city": "Austin"}, "split": "train"}
+{"qid": "q0002", "query": "Moonwater", "intent": "name", "seed": "venue:rs_v_348", "source": "template", "viewer": {"id": "rs_u_1361", "city": "El Paso"}, "split": "test"}
+{"qid": "q0003", "query": "rhodes mark i - mint, austin pickup", "intent": "name", "seed": "listing:rs_l_1309", "source": "template", "viewer": {"id": "rs_u_880", "city": "Austin"}, "split": "train"}
+{"qid": "q0004", "query": "Bayou Static", "intent": "name", "seed": "venue:rs_v_445", "source": "template", "viewer": {"id": "rs_u_1820", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0005", "query": "willa duarte", "intent": "name", "seed": "user:rs_u_296", "source": "template", "viewer": {"id": "rs_u_123", "city": "Houston"}, "split": "test"}
+{"qid": "q0006", "query": "Driftglass", "intent": "name", "seed": "venue:rs_v_173", "source": "template", "viewer": {"id": "rs_u_696", "city": "Austin"}, "split": "test"}
+{"qid": "q0007", "query": "Calloway Wren Sessions", "intent": "name", "seed": "band:rs_b_2892", "source": "template", "viewer": {"id": "rs_u_694", "city": "Austin"}, "split": "test"}
+{"qid": "q0008", "query": "voltage chapel", "intent": "name", "seed": "band:rs_b_1573", "source": "template", "viewer": {"id": "rs_u_744", "city": "Austin"}, "split": "train"}
+{"qid": "q0009", "query": "Hymn Comet", "intent": "name", "seed": "band:rs_b_3388", "source": "template", "viewer": {"id": "rs_u_1320", "city": "El Paso"}, "split": "train"}
+{"qid": "q0010", "query": "closet club", "intent": "name", "seed": "venue:rs_v_36", "source": "template", "viewer": {"id": "rs_u_111", "city": "Houston"}, "split": "test"}
+{"qid": "q0011", "query": "Wren & Anchor", "intent": "name", "seed": "venue:rs_v_155", "source": "template", "viewer": {"id": "rs_u_491", "city": "Dallas"}, "split": "val"}
+{"qid": "q0012", "query": "redbud tap & pizza", "intent": "name", "seed": "venue:rs_v_395", "source": "template", "viewer": {"id": "rs_u_143", "city": "Houston"}, "split": "test"}
+{"qid": "q0013", "query": "estática dulce", "intent": "name", "seed": "band:rs_b_1114", "source": "template", "viewer": {"id": "rs_u_546", "city": "Dallas"}, "split": "train"}
+{"qid": "q0014", "query": "Paper Crown Season", "intent": "name", "seed": "band:rs_b_3096", "source": "template", "viewer": {"id": "rs_u_1492", "city": "Denton"}, "split": "val"}
+{"qid": "q0015", "query": "caseysmith", "intent": "name", "seed": "user:rs_u_143", "source": "template", "viewer": {"id": "rs_u_1567", "city": "College Station"}, "split": "val"}
+{"qid": "q0016", "query": "Prairie Static", "intent": "name", "seed": "venue:rs_v_366", "source": "template", "viewer": {"id": "rs_u_1486", "city": "Denton"}, "split": "test"}
+{"qid": "q0017", "query": "Static Lounge", "intent": "name", "seed": "venue:rs_v_246", "source": "template", "viewer": {"id": "rs_u_1083", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0018", "query": "mesquite", "intent": "name", "seed": "venue:rs_v_328", "source": "template", "viewer": {"id": "rs_u_1349", "city": "El Paso"}, "split": "val"}
+{"qid": "q0019", "query": "Behringer X32 console - rent $215", "intent": "name", "seed": "listing:rs_l_844", "source": "template", "viewer": {"id": "rs_u_379", "city": "Dallas"}, "split": "train"}
+{"qid": "q0020", "query": "roland jc-120 - road-worn amp", "intent": "name", "seed": "listing:rs_l_972", "source": "template", "viewer": {"id": "rs_u_690", "city": "Austin"}, "split": "val"}
+{"qid": "q0021", "query": "Tidepool", "intent": "name", "seed": "band:rs_b_3274", "source": "template", "viewer": {"id": "rs_u_1384", "city": "El Paso"}, "split": "test"}
+{"qid": "q0022", "query": "moving", "intent": "name", "seed": "listing:rs_l_1113", "source": "template", "viewer": {"id": "rs_u_755", "city": "Austin"}, "split": "test"}
+{"qid": "q0023", "query": "Hollis", "intent": "name", "seed": "venue:rs_v_390", "source": "template", "viewer": {"id": "rs_u_1570", "city": "College Station"}, "split": "train"}
+{"qid": "q0024", "query": "smokestack revival", "intent": "name", "seed": "band:rs_b_2121", "source": "template", "viewer": {"id": "rs_u_833", "city": "Austin"}, "split": "val"}
+{"qid": "q0025", "query": "rhodes mark i - well loved, plays great", "intent": "name", "seed": "listing:rs_l_2669", "source": "template", "viewer": {"id": "rs_u_1794", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0026", "query": "lantern quartet unbound", "intent": "name", "seed": "band:rs_b_2206", "source": "template", "viewer": {"id": "rs_u_431", "city": "Dallas"}, "split": "test"}
+{"qid": "q0027", "query": "Twelve Oaks Pavilion", "intent": "name", "seed": "venue:rs_v_8", "source": "template", "viewer": {"id": "rs_u_182", "city": "Houston"}, "split": "val"}
+{"qid": "q0028", "query": "danielhughes", "intent": "name", "seed": "user:rs_u_1577", "source": "template", "viewer": {"id": "rs_u_1514", "city": "College Station"}, "split": "train"}
+{"qid": "q0029", "query": "Crooked", "intent": "name", "seed": "band:rs_b_3541", "source": "template", "viewer": {"id": "rs_u_1415", "city": "Denton"}, "split": "train"}
+{"qid": "q0030", "query": "the undertow twins", "intent": "name", "seed": "band:rs_b_61", "source": "template", "viewer": {"id": "rs_u_1628", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0031", "query": "copperline theater", "intent": "name", "seed": "venue:rs_v_49", "source": "template", "viewer": {"id": "rs_u_44", "city": "Houston"}, "split": "train"}
+{"qid": "q0032", "query": "Ironwood", "intent": "name", "seed": "venue:rs_v_388", "source": "template", "viewer": {"id": "rs_u_1540", "city": "College Station"}, "split": "test"}
+{"qid": "q0033", "query": "grand reverie hall", "intent": "name", "seed": "venue:rs_v_72", "source": "template", "viewer": {"id": "rs_u_12", "city": "Houston"}, "split": "test"}
+{"qid": "q0034", "query": "Ironwood Social", "intent": "name", "seed": "venue:rs_v_440", "source": "template", "viewer": {"id": "rs_u_1703", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0035", "query": "gravel", "intent": "name", "seed": "band:rs_b_391", "source": "template", "viewer": {"id": "rs_u_75", "city": "Houston"}, "split": "train"}
+{"qid": "q0036", "query": "Glass Parade Club", "intent": "name", "seed": "band:rs_b_914", "source": "template", "viewer": {"id": "rs_u_416", "city": "Dallas"}, "split": "train"}
+{"qid": "q0037", "query": "noahroberts", "intent": "name", "seed": "user:rs_u_244", "source": "template", "viewer": {"id": "rs_u_246", "city": "Houston"}, "split": "val"}
+{"qid": "q0038", "query": "tessellate hour", "intent": "name", "seed": "band:rs_b_1160", "source": "template", "viewer": {"id": "rs_u_564", "city": "Dallas"}, "split": "train"}
+{"qid": "q0039", "query": "Hum Engine", "intent": "name", "seed": "band:rs_b_170", "source": "template", "viewer": {"id": "rs_u_182", "city": "Houston"}, "split": "train"}
+{"qid": "q0040", "query": "sundown social hall", "intent": "name", "seed": "venue:rs_v_200", "source": "template", "viewer": {"id": "rs_u_1128", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0041", "query": "oliviaroberts", "intent": "name", "seed": "user:rs_u_218", "source": "template", "viewer": {"id": "rs_u_127", "city": "Houston"}, "split": "train"}
+{"qid": "q0042", "query": "wren's basement", "intent": "name", "seed": "venue:rs_v_277", "source": "template", "viewer": {"id": "rs_u_1198", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0043", "query": "juniper", "intent": "name", "seed": "venue:rs_v_242", "source": "template", "viewer": {"id": "rs_u_1735", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0044", "query": "Hazel Lewis", "intent": "name", "seed": "user:rs_u_1910", "source": "template", "viewer": {"id": "rs_u_719", "city": "Austin"}, "split": "train"}
+{"qid": "q0045", "query": "camila jenkins", "intent": "name", "seed": "user:rs_u_180", "source": "template", "viewer": {"id": "rs_u_937", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0046", "query": "sage ramos", "intent": "name", "seed": "user:rs_u_1238", "source": "template", "viewer": {"id": "rs_u_1266", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0047", "query": "chloevega", "intent": "name", "seed": "user:rs_u_1444", "source": "template", "viewer": {"id": "rs_u_1522", "city": "College Station"}, "split": "train"}
+{"qid": "q0048", "query": "dust road pilgrims", "intent": "name", "seed": "band:rs_b_3431", "source": "template", "viewer": {"id": "rs_u_1347", "city": "El Paso"}, "split": "train"}
+{"qid": "q0049", "query": "crossroads cassette", "intent": "name", "seed": "band:rs_b_4522", "source": "template", "viewer": {"id": "rs_u_1611", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0050", "query": "Roland Juno-106 synth rental", "intent": "name", "seed": "listing:rs_l_515", "source": "template", "viewer": {"id": "rs_u_420", "city": "Dallas"}, "split": "train"}
+{"qid": "q0051", "query": "behringer x32 console", "intent": "name", "seed": "listing:rs_l_586", "source": "template", "viewer": {"id": "rs_u_552", "city": "Dallas"}, "split": "val"}
+{"qid": "q0052", "query": "Maya Reyes", "intent": "name", "seed": "user:rs_u_1531", "source": "template", "viewer": {"id": "rs_u_1593", "city": "College Station"}, "split": "train"}
+{"qid": "q0053", "query": "sawdust halo", "intent": "name", "seed": "band:rs_b_3104", "source": "template", "viewer": {"id": "rs_u_56", "city": "Houston"}, "split": "test"}
+{"qid": "q0054", "query": "Closet Sparrow", "intent": "name", "seed": "venue:rs_v_156", "source": "template", "viewer": {"id": "rs_u_1469", "city": "Denton"}, "split": "val"}
+{"qid": "q0055", "query": "aidenadams", "intent": "name", "seed": "user:rs_u_1448", "source": "template", "viewer": {"id": "rs_u_935", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0056", "query": "concrete", "intent": "name", "seed": "band:rs_b_1202", "source": "template", "viewer": {"id": "rs_u_536", "city": "Dallas"}, "split": "val"}
+{"qid": "q0057", "query": "the cubby room", "intent": "name", "seed": "venue:rs_v_84", "source": "template", "viewer": {"id": "rs_u_323", "city": "Houston"}, "split": "train"}
+{"qid": "q0058", "query": "sunday gravel hymns", "intent": "name", "seed": "band:rs_b_1273", "source": "template", "viewer": {"id": "rs_u_605", "city": "Dallas"}, "split": "train"}
+{"qid": "q0059", "query": "The Cobalt Stairwell", "intent": "name", "seed": "venue:rs_v_324", "source": "template", "viewer": {"id": "rs_u_1321", "city": "El Paso"}, "split": "train"}
+{"qid": "q0060", "query": "Mosaic Lantern", "intent": "name", "seed": "band:rs_b_2524", "source": "template", "viewer": {"id": "rs_u_183", "city": "Houston"}, "split": "train"}
+{"qid": "q0061", "query": "Velvet Ration", "intent": "name", "seed": "band:rs_b_2349", "source": "template", "viewer": {"id": "rs_u_1084", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0062", "query": "kestrel moon quintet", "intent": "name", "seed": "band:rs_b_2514", "source": "template", "viewer": {"id": "rs_u_964", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0063", "query": "mia ramos", "intent": "name", "seed": "user:rs_u_397", "source": "template", "viewer": {"id": "rs_u_400", "city": "Dallas"}, "split": "train"}
+{"qid": "q0064", "query": "Neon Ember Theater", "intent": "name", "seed": "venue:rs_v_343", "source": "template", "viewer": {"id": "rs_u_1352", "city": "El Paso"}, "split": "train"}
+{"qid": "q0065", "query": "Timbal Nocturno", "intent": "name", "seed": "band:rs_b_2628", "source": "template", "viewer": {"id": "rs_u_1136", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0066", "query": "soft cassette weather", "intent": "name", "seed": "band:rs_b_3336", "source": "template", "viewer": {"id": "rs_u_1396", "city": "El Paso"}, "split": "train"}
+{"qid": "q0067", "query": "kestrel listening room", "intent": "name", "seed": "venue:rs_v_499", "source": "template", "viewer": {"id": "rs_u_1924", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0068", "query": "oxbow", "intent": "name", "seed": "venue:rs_v_137", "source": "template", "viewer": {"id": "rs_u_419", "city": "Dallas"}, "split": "train"}
+{"qid": "q0069", "query": "copper velvet union", "intent": "name", "seed": "band:rs_b_1304", "source": "template", "viewer": {"id": "rs_u_394", "city": "Dallas"}, "split": "val"}
+{"qid": "q0070", "query": "paper moth parlor", "intent": "name", "seed": "band:rs_b_337", "source": "template", "viewer": {"id": "rs_u_150", "city": "Houston"}, "split": "train"}
+{"qid": "q0071", "query": "Honeysuckle Haze Room", "intent": "name", "seed": "band:rs_b_5000", "source": "template", "viewer": {"id": "rs_u_1935", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0072", "query": "tallow street social", "intent": "name", "seed": "venue:rs_v_4", "source": "template", "viewer": {"id": "rs_u_1969", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0073", "query": "Sandstorm Quintet Unbound", "intent": "name", "seed": "band:rs_b_3302", "source": "template", "viewer": {"id": "rs_u_995", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0074", "query": "Sugar Pocket Funk", "intent": "name", "seed": "band:rs_b_3189", "source": "template", "viewer": {"id": "rs_u_1251", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0075", "query": "bayou sticker kids", "intent": "name", "seed": "band:rs_b_4306", "source": "template", "viewer": {"id": "rs_u_1672", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0076", "query": "gibson sg electric guitar for sale", "intent": "name", "seed": "listing:rs_l_1158", "source": "template", "viewer": {"id": "rs_u_739", "city": "Austin"}, "split": "train"}
+{"qid": "q0077", "query": "miahayes", "intent": "name", "seed": "user:rs_u_323", "source": "template", "viewer": {"id": "rs_u_44", "city": "Houston"}, "split": "train"}
+{"qid": "q0078", "query": "Cornet & Candlelight", "intent": "name", "seed": "band:rs_b_4132", "source": "template", "viewer": {"id": "rs_u_1748", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0079", "query": "Paper Marquee", "intent": "name", "seed": "band:rs_b_3268", "source": "template", "viewer": {"id": "rs_u_846", "city": "Austin"}, "split": "test"}
+{"qid": "q0080", "query": "omar jenkins", "intent": "name", "seed": "user:rs_u_1895", "source": "template", "viewer": {"id": "rs_u_1851", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0081", "query": "paigecarter", "intent": "name", "seed": "user:rs_u_633", "source": "template", "viewer": {"id": "rs_u_751", "city": "Austin"}, "split": "val"}
+{"qid": "q0082", "query": "diego castillo", "intent": "name", "seed": "user:rs_u_168", "source": "template", "viewer": {"id": "rs_u_14", "city": "Houston"}, "split": "train"}
+{"qid": "q0083", "query": "sundown freight hall", "intent": "name", "seed": "venue:rs_v_102", "source": "template", "viewer": {"id": "rs_u_392", "city": "Dallas"}, "split": "train"}
+{"qid": "q0084", "query": "tin lantern", "intent": "name", "seed": "venue:rs_v_93", "source": "template", "viewer": {"id": "rs_u_402", "city": "Dallas"}, "split": "train"}
+{"qid": "q0085", "query": "Sotol", "intent": "name", "seed": "band:rs_b_3331", "source": "template", "viewer": {"id": "rs_u_1303", "city": "El Paso"}, "split": "train"}
+{"qid": "q0086", "query": "silva's ballroom", "intent": "name", "seed": "venue:rs_v_192", "source": "template", "viewer": {"id": "rs_u_1679", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0087", "query": "the lowlight hours", "intent": "name", "seed": "band:rs_b_4729", "source": "template", "viewer": {"id": "rs_u_1919", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0088", "query": "holler and havoc", "intent": "name", "seed": "band:rs_b_3487", "source": "template", "viewer": {"id": "rs_u_515", "city": "Dallas"}, "split": "train"}
+{"qid": "q0089", "query": "the pillbox", "intent": "name", "seed": "venue:rs_v_471", "source": "template", "viewer": {"id": "rs_u_1988", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0090", "query": "tascam 4-track recorder for rent", "intent": "name", "seed": "listing:rs_l_1786", "source": "template", "viewer": {"id": "rs_u_1186", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0091", "query": "porchlight holler", "intent": "name", "seed": "band:rs_b_282", "source": "template", "viewer": {"id": "rs_u_116", "city": "Houston"}, "split": "train"}
+{"qid": "q0092", "query": "sinkhole", "intent": "name", "seed": "band:rs_b_4231", "source": "template", "viewer": {"id": "rs_u_1615", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0093", "query": "dustjacket lounge", "intent": "name", "seed": "venue:rs_v_154", "source": "template", "viewer": {"id": "rs_u_1500", "city": "Denton"}, "split": "train"}
+{"qid": "q0094", "query": "Neon Cathedral", "intent": "name", "seed": "venue:rs_v_225", "source": "template", "viewer": {"id": "rs_u_900", "city": "Austin"}, "split": "train"}
+{"qid": "q0095", "query": "smoke", "intent": "name", "seed": "band:rs_b_3110", "source": "template", "viewer": {"id": "rs_u_1263", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0096", "query": "Gravel Sugar Kids", "intent": "name", "seed": "band:rs_b_4184", "source": "template", "viewer": {"id": "rs_u_1653", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0097", "query": "harbor light arena", "intent": "name", "seed": "venue:rs_v_20", "source": "template", "viewer": {"id": "rs_u_87", "city": "Houston"}, "split": "train"}
+{"qid": "q0098", "query": "Juniper Wagon", "intent": "name", "seed": "band:rs_b_703", "source": "template", "viewer": {"id": "rs_u_493", "city": "Dallas"}, "split": "train"}
+{"qid": "q0099", "query": "halcyon mare", "intent": "name", "seed": "band:rs_b_488", "source": "template", "viewer": {"id": "rs_u_273", "city": "Houston"}, "split": "val"}
+{"qid": "q0100", "query": "zoe campbell", "intent": "name", "seed": "user:rs_u_53", "source": "template", "viewer": {"id": "rs_u_324", "city": "Houston"}, "split": "test"}
+{"qid": "q0101", "query": "dustbowl dance hall", "intent": "name", "seed": "venue:rs_v_18", "source": "template", "viewer": {"id": "rs_u_146", "city": "Houston"}, "split": "train"}
+{"qid": "q0102", "query": "mayamitchell", "intent": "name", "seed": "user:rs_u_1906", "source": "template", "viewer": {"id": "rs_u_1843", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0103", "query": "Concrete Gutter Saints", "intent": "name", "seed": "band:rs_b_3642", "source": "template", "viewer": {"id": "rs_u_1478", "city": "Denton"}, "split": "train"}
+{"qid": "q0104", "query": "Lowercase Kings", "intent": "name", "seed": "band:rs_b_1645", "source": "template", "viewer": {"id": "rs_u_421", "city": "Dallas"}, "split": "train"}
+{"qid": "q0105", "query": "Paper", "intent": "name", "seed": "venue:rs_v_143", "source": "template", "viewer": {"id": "rs_u_344", "city": "Dallas"}, "split": "train"}
+{"qid": "q0106", "query": "liamcarter", "intent": "name", "seed": "user:rs_u_316", "source": "template", "viewer": {"id": "rs_u_94", "city": "Houston"}, "split": "train"}
+{"qid": "q0107", "query": "spiral of veil", "intent": "name", "seed": "band:rs_b_2301", "source": "template", "viewer": {"id": "rs_u_1075", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0108", "query": "Brass", "intent": "name", "seed": "band:rs_b_2285", "source": "template", "viewer": {"id": "rs_u_632", "city": "Austin"}, "split": "train"}
+{"qid": "q0109", "query": "The Tiny Owl", "intent": "name", "seed": "venue:rs_v_150", "source": "template", "viewer": {"id": "rs_u_350", "city": "Dallas"}, "split": "test"}
+{"qid": "q0110", "query": "QSC K12 powered speakers", "intent": "name", "seed": "listing:rs_l_871", "source": "template", "viewer": {"id": "rs_u_577", "city": "Dallas"}, "split": "val"}
+{"qid": "q0111", "query": "Cedar", "intent": "name", "seed": "band:rs_b_2347", "source": "template", "viewer": {"id": "rs_u_1630", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0112", "query": "Iron Lung Procession", "intent": "name", "seed": "band:rs_b_3014", "source": "template", "viewer": {"id": "rs_u_1174", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0113", "query": "crossroads rust hounds", "intent": "name", "seed": "band:rs_b_2975", "source": "template", "viewer": {"id": "rs_u_1206", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0114", "query": "static", "intent": "name", "seed": "venue:rs_v_124", "source": "template", "viewer": {"id": "rs_u_1803", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0115", "query": "Candy Circuit", "intent": "name", "seed": "band:rs_b_4992", "source": "template", "viewer": {"id": "rs_u_1979", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0116", "query": "Dry County Lantern", "intent": "name", "seed": "band:rs_b_585", "source": "template", "viewer": {"id": "rs_u_68", "city": "Houston"}, "split": "train"}
+{"qid": "q0117", "query": "ember", "intent": "name", "seed": "band:rs_b_4545", "source": "template", "viewer": {"id": "rs_u_1661", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0118", "query": "hazel", "intent": "name", "seed": "user:rs_u_407", "source": "template", "viewer": {"id": "rs_u_473", "city": "Dallas"}, "split": "train"}
+{"qid": "q0119", "query": "sodium angel boys", "intent": "name", "seed": "band:rs_b_3930", "source": "template", "viewer": {"id": "rs_u_815", "city": "Austin"}, "split": "train"}
+{"qid": "q0120", "query": "sofoamitchell", "intent": "typo", "seed": "user:rs_u_1998", "source": "template", "viewer": {"id": "rs_u_1937", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0121", "query": "glasss ceilibg kid", "intent": "typo", "seed": "band:rs_b_855", "source": "template", "viewer": {"id": "rs_u_581", "city": "Dallas"}, "split": "test"}
+{"qid": "q0122", "query": "spirall of veil", "intent": "typo", "seed": "band:rs_b_2301", "source": "template", "viewer": {"id": "rs_u_926", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0123", "query": "juniper & rai", "intent": "typo", "seed": "band:rs_b_669", "source": "template", "viewer": {"id": "rs_u_204", "city": "Houston"}, "split": "train"}
+{"qid": "q0124", "query": "wren broooks", "intent": "typo", "seed": "user:rs_u_1520", "source": "template", "viewer": {"id": "rs_u_1563", "city": "College Station"}, "split": "test"}
+{"qid": "q0125", "query": "neon sewwer kings", "intent": "typo", "seed": "band:rs_b_1968", "source": "template", "viewer": {"id": "rs_u_790", "city": "Austin"}, "split": "train"}
+{"qid": "q0126", "query": "juniper stagee", "intent": "typo", "seed": "venue:rs_v_467", "source": "template", "viewer": {"id": "rs_u_56", "city": "Houston"}, "split": "val"}
+{"qid": "q0127", "query": "Behringer X32 console - mint, for saale", "intent": "typo", "seed": "listing:rs_l_1458", "source": "template", "viewer": {"id": "rs_u_892", "city": "Austin"}, "split": "train"}
+{"qid": "q0128", "query": "corruugated sirens", "intent": "typo", "seed": "band:rs_b_2788", "source": "template", "viewer": {"id": "rs_u_1127", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0129", "query": "Holow Meridian Choir", "intent": "typo", "seed": "band:rs_b_3205", "source": "template", "viewer": {"id": "rs_u_1281", "city": "El Paso"}, "split": "test"}
+{"qid": "q0130", "query": "Pale Heron Dritd", "intent": "typo", "seed": "band:rs_b_4094", "source": "template", "viewer": {"id": "rs_u_1764", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0131", "query": "Lowtiide Socia", "intent": "typo", "seed": "venue:rs_v_496", "source": "template", "viewer": {"id": "rs_u_553", "city": "Dallas"}, "split": "train"}
+{"qid": "q0132", "query": "Sugar Static Clubb", "intent": "typo", "seed": "band:rs_b_3621", "source": "template", "viewer": {"id": "rs_u_1428", "city": "Denton"}, "split": "test"}
+{"qid": "q0133", "query": "Dust Devil Hoklow", "intent": "typo", "seed": "band:rs_b_4691", "source": "template", "viewer": {"id": "rs_u_1755", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0134", "query": "ossuary of the dry mooon", "intent": "typo", "seed": "band:rs_b_3362", "source": "template", "viewer": {"id": "rs_u_1320", "city": "El Paso"}, "split": "val"}
+{"qid": "q0135", "query": "xoxo sugarmaachine", "intent": "typo", "seed": "band:rs_b_4965", "source": "template", "viewer": {"id": "rs_u_980", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0136", "query": "ormital parlor", "intent": "typo", "seed": "band:rs_b_3966", "source": "template", "viewer": {"id": "rs_u_1521", "city": "College Station"}, "split": "train"}
+{"qid": "q0137", "query": "Rees's Lounge", "intent": "typo", "seed": "venue:rs_v_367", "source": "template", "viewer": {"id": "rs_u_1473", "city": "Denton"}, "split": "train"}
+{"qid": "q0138", "query": "nigh shidt ghosts", "intent": "typo", "seed": "band:rs_b_1990", "source": "template", "viewer": {"id": "rs_u_758", "city": "Austin"}, "split": "train"}
+{"qid": "q0139", "query": "the mtohwing", "intent": "typo", "seed": "venue:rs_v_354", "source": "template", "viewer": {"id": "rs_u_1424", "city": "Denton"}, "split": "train"}
+{"qid": "q0140", "query": "pa system wth subs - good shape", "intent": "typo", "seed": "listing:rs_l_1904", "source": "template", "viewer": {"id": "rs_u_1193", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0141", "query": "the lumberr yard", "intent": "typo", "seed": "venue:rs_v_243", "source": "template", "viewer": {"id": "rs_u_493", "city": "Dallas"}, "split": "test"}
+{"qid": "q0142", "query": "Redbud Pavilionn", "intent": "typo", "seed": "venue:rs_v_195", "source": "template", "viewer": {"id": "rs_u_669", "city": "Austin"}, "split": "val"}
+{"qid": "q0143", "query": "Greenelt Garage", "intent": "typo", "seed": "venue:rs_v_91", "source": "template", "viewer": {"id": "rs_u_489", "city": "Dallas"}, "split": "val"}
+{"qid": "q0144", "query": "Liam Wriht", "intent": "typo", "seed": "user:rs_u_12", "source": "template", "viewer": {"id": "rs_u_1414", "city": "Denton"}, "split": "test"}
+{"qid": "q0145", "query": "lantrn parade", "intent": "typo", "seed": "band:rs_b_407", "source": "template", "viewer": {"id": "rs_u_71", "city": "Houston"}, "split": "train"}
+{"qid": "q0146", "query": "dea channel mouth", "intent": "typo", "seed": "band:rs_b_2678", "source": "template", "viewer": {"id": "rs_u_1512", "city": "College Station"}, "split": "test"}
+{"qid": "q0147", "query": "Clhoe Clark", "intent": "typo", "seed": "user:rs_u_964", "source": "template", "viewer": {"id": "rs_u_983", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0148", "query": "Ehan Hernandez", "intent": "typo", "seed": "user:rs_u_1783", "source": "template", "viewer": {"id": "rs_u_108", "city": "Houston"}, "split": "test"}
+{"qid": "q0149", "query": "Harpwr Lewiss", "intent": "typo", "seed": "user:rs_u_1474", "source": "template", "viewer": {"id": "rs_u_147", "city": "Houston"}, "split": "val"}
+{"qid": "q0150", "query": "Ember Teeeth", "intent": "typo", "seed": "band:rs_b_1892", "source": "template", "viewer": {"id": "rs_u_622", "city": "Austin"}, "split": "val"}
+{"qid": "q0151", "query": "glasswatter orbit", "intent": "typo", "seed": "band:rs_b_2016", "source": "template", "viewer": {"id": "rs_u_782", "city": "Austin"}, "split": "train"}
+{"qid": "q0152", "query": "Honeyscukle Hall", "intent": "typo", "seed": "venue:rs_v_17", "source": "template", "viewer": {"id": "rs_u_92", "city": "Houston"}, "split": "train"}
+{"qid": "q0153", "query": "Reed Bennettt", "intent": "typo", "seed": "user:rs_u_364", "source": "template", "viewer": {"id": "rs_u_482", "city": "Dallas"}, "split": "train"}
+{"qid": "q0154", "query": "riverend foundry", "intent": "typo", "seed": "venue:rs_v_459", "source": "template", "viewer": {"id": "rs_u_1659", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0155", "query": "dusttt ferret riot", "intent": "typo", "seed": "band:rs_b_3229", "source": "template", "viewer": {"id": "rs_u_1300", "city": "El Paso"}, "split": "train"}
+{"qid": "q0156", "query": "prarl snare drum for rent", "intent": "typo", "seed": "listing:rs_l_2684", "source": "template", "viewer": {"id": "rs_u_1705", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0157", "query": "cedar rattle hal", "intent": "typo", "seed": "venue:rs_v_183", "source": "template", "viewer": {"id": "rs_u_909", "city": "Austin"}, "split": "train"}
+{"qid": "q0158", "query": "coldwater msaic", "intent": "typo", "seed": "band:rs_b_1682", "source": "template", "viewer": {"id": "rs_u_912", "city": "Austin"}, "split": "test"}
+{"qid": "q0159", "query": "tidewatter lights", "intent": "typo", "seed": "band:rs_b_4584", "source": "template", "viewer": {"id": "rs_u_94", "city": "Houston"}, "split": "train"}
+{"qid": "q0160", "query": "saint ferdinand sicial", "intent": "typo", "seed": "venue:rs_v_457", "source": "template", "viewer": {"id": "rs_u_1828", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0161", "query": "velcet smoe furnace", "intent": "typo", "seed": "band:rs_b_2779", "source": "template", "viewer": {"id": "rs_u_971", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0162", "query": "Neon Cathedral Gitls", "intent": "typo", "seed": "band:rs_b_4016", "source": "template", "viewer": {"id": "rs_u_1769", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0163", "query": "Home syudio bundle, road-worn", "intent": "typo", "seed": "listing:rs_l_656", "source": "template", "viewer": {"id": "rs_u_527", "city": "Dallas"}, "split": "val"}
+{"qid": "q0164", "query": "glass humn static", "intent": "typo", "seed": "band:rs_b_108", "source": "template", "viewer": {"id": "rs_u_280", "city": "Houston"}, "split": "train"}
+{"qid": "q0165", "query": "Velvet Parallsx", "intent": "typo", "seed": "band:rs_b_1033", "source": "template", "viewer": {"id": "rs_u_355", "city": "Dallas"}, "split": "val"}
+{"qid": "q0166", "query": "la tomenta doradda", "intent": "typo", "seed": "band:rs_b_3740", "source": "template", "viewer": {"id": "rs_u_1480", "city": "Denton"}, "split": "train"}
+{"qid": "q0167", "query": "Cheapp Gaspline Sundays", "intent": "typo", "seed": "band:rs_b_3556", "source": "template", "viewer": {"id": "rs_u_1498", "city": "Denton"}, "split": "train"}
+{"qid": "q0168", "query": "Dustjacket Loung", "intent": "typo", "seed": "venue:rs_v_154", "source": "template", "viewer": {"id": "rs_u_676", "city": "Austin"}, "split": "train"}
+{"qid": "q0169", "query": "haezlross", "intent": "typo", "seed": "user:rs_u_1493", "source": "template", "viewer": {"id": "rs_u_1477", "city": "Denton"}, "split": "train"}
+{"qid": "q0170", "query": "smoke pylon mueel", "intent": "typo", "seed": "band:rs_b_3264", "source": "template", "viewer": {"id": "rs_u_1354", "city": "El Paso"}, "split": "val"}
+{"qid": "q0171", "query": "nightar back room", "intent": "typo", "seed": "venue:rs_v_57", "source": "template", "viewer": {"id": "rs_u_333", "city": "Houston"}, "split": "train"}
+{"qid": "q0172", "query": "irisnguyenn", "intent": "typo", "seed": "user:rs_u_1179", "source": "template", "viewer": {"id": "rs_u_1272", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0173", "query": "The Basement Satn", "intent": "typo", "seed": "venue:rs_v_14", "source": "template", "viewer": {"id": "rs_u_100", "city": "Houston"}, "split": "test"}
+{"qid": "q0174", "query": "Grus-Gis Hall", "intent": "typo", "seed": "venue:rs_v_432", "source": "template", "viewer": {"id": "rs_u_1678", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0175", "query": "shurre sm57 mic for rent", "intent": "typo", "seed": "listing:rs_l_2174", "source": "template", "viewer": {"id": "rs_u_1447", "city": "Denton"}, "split": "val"}
+{"qid": "q0176", "query": "copperline balkroom", "intent": "typo", "seed": "venue:rs_v_103", "source": "template", "viewer": {"id": "rs_u_454", "city": "Dallas"}, "split": "val"}
+{"qid": "q0177", "query": "dieo siilva", "intent": "typo", "seed": "user:rs_u_1045", "source": "template", "viewer": {"id": "rs_u_923", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0178", "query": "sat lantern hours", "intent": "typo", "seed": "band:rs_b_1954", "source": "template", "viewer": {"id": "rs_u_538", "city": "Dallas"}, "split": "train"}
+{"qid": "q0179", "query": "hsrperwalker", "intent": "typo", "seed": "user:rs_u_60", "source": "template", "viewer": {"id": "rs_u_283", "city": "Houston"}, "split": "train"}
+{"qid": "q0180", "query": "kofi clarl", "intent": "typo", "seed": "user:rs_u_425", "source": "template", "viewer": {"id": "rs_u_135", "city": "Houston"}, "split": "train"}
+{"qid": "q0181", "query": "foxglove paeloe", "intent": "typo", "seed": "venue:rs_v_283", "source": "template", "viewer": {"id": "rs_u_1015", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0182", "query": "roolling pulpt", "intent": "typo", "seed": "band:rs_b_1627", "source": "template", "viewer": {"id": "rs_u_734", "city": "Austin"}, "split": "train"}
+{"qid": "q0183", "query": "LED par cas for rent", "intent": "typo", "seed": "listing:rs_l_2323", "source": "template", "viewer": {"id": "rs_u_1469", "city": "Denton"}, "split": "train"}
+{"qid": "q0184", "query": "hand-me-dow hearts", "intent": "typo", "seed": "band:rs_b_3851", "source": "template", "viewer": {"id": "rs_u_491", "city": "Dallas"}, "split": "test"}
+{"qid": "q0185", "query": "Pwell's Garage", "intent": "typo", "seed": "venue:rs_v_486", "source": "template", "viewer": {"id": "rs_u_1847", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0186", "query": "copperline hal", "intent": "typo", "seed": "venue:rs_v_301", "source": "template", "viewer": {"id": "rs_u_1672", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0187", "query": "ibanez tue screamer overdrive pedal", "intent": "typo", "seed": "listing:rs_l_1756", "source": "template", "viewer": {"id": "rs_u_1226", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0188", "query": "blackwater yardd", "intent": "typo", "seed": "venue:rs_v_96", "source": "template", "viewer": {"id": "rs_u_228", "city": "Houston"}, "split": "val"}
+{"qid": "q0189", "query": "andrebrrrown", "intent": "typo", "seed": "user:rs_u_533", "source": "template", "viewer": {"id": "rs_u_171", "city": "Houston"}, "split": "test"}
+{"qid": "q0190", "query": "dustjacket halll", "intent": "typo", "seed": "venue:rs_v_176", "source": "template", "viewer": {"id": "rs_u_918", "city": "Austin"}, "split": "train"}
+{"qid": "q0191", "query": "Saltgrass Paivlion", "intent": "typo", "seed": "venue:rs_v_68", "source": "template", "viewer": {"id": "rs_u_845", "city": "Austin"}, "split": "test"}
+{"qid": "q0192", "query": "Wrrn Long", "intent": "typo", "seed": "user:rs_u_653", "source": "template", "viewer": {"id": "rs_u_381", "city": "Dallas"}, "split": "train"}
+{"qid": "q0193", "query": "The Hollow Cmoet", "intent": "typo", "seed": "band:rs_b_1846", "source": "template", "viewer": {"id": "rs_u_791", "city": "Austin"}, "split": "train"}
+{"qid": "q0194", "query": "Sawdust Sgeriffs", "intent": "typo", "seed": "band:rs_b_506", "source": "template", "viewer": {"id": "rs_u_148", "city": "Houston"}, "split": "val"}
+{"qid": "q0195", "query": "Sage Hemderson", "intent": "typo", "seed": "user:rs_u_237", "source": "template", "viewer": {"id": "rs_u_1581", "city": "College Station"}, "split": "train"}
+{"qid": "q0196", "query": "music man stinray bass guitar", "intent": "typo", "seed": "listing:rs_l_2166", "source": "template", "viewer": {"id": "rs_u_826", "city": "Austin"}, "split": "train"}
+{"qid": "q0197", "query": "The Electric Hmyn", "intent": "typo", "seed": "band:rs_b_1444", "source": "template", "viewer": {"id": "rs_u_350", "city": "Dallas"}, "split": "train"}
+{"qid": "q0198", "query": "bison hout ensemble", "intent": "typo", "seed": "band:rs_b_4996", "source": "template", "viewer": {"id": "rs_u_1929", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0199", "query": "Hazel Daviss", "intent": "typo", "seed": "user:rs_u_646", "source": "template", "viewer": {"id": "rs_u_802", "city": "Austin"}, "split": "train"}
+{"qid": "q0200", "query": "omardvsis2", "intent": "typo", "seed": "user:rs_u_1844", "source": "template", "viewer": {"id": "rs_u_1979", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0201", "query": "maysperry", "intent": "typo", "seed": "user:rs_u_1318", "source": "template", "viewer": {"id": "rs_u_1337", "city": "El Paso"}, "split": "train"}
+{"qid": "q0202", "query": "rerdpowell", "intent": "typo", "seed": "user:rs_u_1310", "source": "template", "viewer": {"id": "rs_u_1396", "city": "El Paso"}, "split": "train"}
+{"qid": "q0203", "query": "dusty pawnshop saaints", "intent": "typo", "seed": "band:rs_b_1860", "source": "template", "viewer": {"id": "rs_u_839", "city": "Austin"}, "split": "train"}
+{"qid": "q0204", "query": "low ttihe", "intent": "typo", "seed": "band:rs_b_3285", "source": "template", "viewer": {"id": "rs_u_841", "city": "Austin"}, "split": "test"}
+{"qid": "q0205", "query": "jackhamme lullaby", "intent": "typo", "seed": "band:rs_b_2262", "source": "template", "viewer": {"id": "rs_u_811", "city": "Austin"}, "split": "train"}
+{"qid": "q0206", "query": "lumn hall", "intent": "typo", "seed": "venue:rs_v_149", "source": "template", "viewer": {"id": "rs_u_359", "city": "Dallas"}, "split": "train"}
+{"qid": "q0207", "query": "Mresa Boogie Mark V amp head", "intent": "typo", "seed": "listing:rs_l_1671", "source": "template", "viewer": {"id": "rs_u_1075", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0208", "query": "Sump Pum Cathedral", "intent": "typo", "seed": "band:rs_b_4562", "source": "template", "viewer": {"id": "rs_u_1638", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0209", "query": "Tallow Hill Theatr", "intent": "typo", "seed": "venue:rs_v_167", "source": "template", "viewer": {"id": "rs_u_917", "city": "Austin"}, "split": "test"}
+{"qid": "q0210", "query": "Sgure SM57 Mic for Rent", "intent": "typo", "seed": "listing:rs_l_1366", "source": "template", "viewer": {"id": "rs_u_762", "city": "Austin"}, "split": "train"}
+{"qid": "q0211", "query": "sorguh tone ranch", "intent": "typo", "seed": "band:rs_b_4831", "source": "template", "viewer": {"id": "rs_u_1995", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0212", "query": "Sunbleached Hallll", "intent": "typo", "seed": "venue:rs_v_327", "source": "template", "viewer": {"id": "rs_u_1098", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0213", "query": "the hollow notte", "intent": "typo", "seed": "venue:rs_v_98", "source": "template", "viewer": {"id": "rs_u_1209", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0214", "query": "irnwood ballroom", "intent": "typo", "seed": "venue:rs_v_100", "source": "template", "viewer": {"id": "rs_u_401", "city": "Dallas"}, "split": "train"}
+{"qid": "q0215", "query": "paigechwn", "intent": "typo", "seed": "user:rs_u_446", "source": "template", "viewer": {"id": "rs_u_558", "city": "Dallas"}, "split": "train"}
+{"qid": "q0216", "query": "Carrion Haloo", "intent": "typo", "seed": "band:rs_b_2452", "source": "template", "viewer": {"id": "rs_u_1009", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0217", "query": "crimsonpaarde", "intent": "typo", "seed": "band:rs_b_2540", "source": "template", "viewer": {"id": "rs_u_932", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0218", "query": "glass orchid cluv", "intent": "typo", "seed": "band:rs_b_3109", "source": "template", "viewer": {"id": "rs_u_1183", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0219", "query": "Los Chamisos Soonidero", "intent": "typo", "seed": "band:rs_b_3360", "source": "template", "viewer": {"id": "rs_u_1397", "city": "El Paso"}, "split": "train"}
+{"qid": "q0220", "query": "tomasbakker", "intent": "typo", "seed": "user:rs_u_84", "source": "template", "viewer": {"id": "rs_u_27", "city": "Houston"}, "split": "train"}
+{"qid": "q0221", "query": "Meridian Graand", "intent": "typo", "seed": "venue:rs_v_273", "source": "template", "viewer": {"id": "rs_u_1853", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0222", "query": "baaayou echo parade", "intent": "typo", "seed": "band:rs_b_717", "source": "template", "viewer": {"id": "rs_u_181", "city": "Houston"}, "split": "train"}
+{"qid": "q0223", "query": "saltwater annnxe", "intent": "typo", "seed": "venue:rs_v_110", "source": "template", "viewer": {"id": "rs_u_646", "city": "Austin"}, "split": "train"}
+{"qid": "q0224", "query": "roa rammos", "intent": "typo", "seed": "user:rs_u_1213", "source": "template", "viewer": {"id": "rs_u_1143", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0225", "query": "Barnyard Ghhosts", "intent": "typo", "seed": "band:rs_b_2438", "source": "template", "viewer": {"id": "rs_u_29", "city": "Houston"}, "split": "train"}
+{"qid": "q0226", "query": "clodet sparrow", "intent": "typo", "seed": "venue:rs_v_156", "source": "template", "viewer": {"id": "rs_u_729", "city": "Austin"}, "split": "val"}
+{"qid": "q0227", "query": "maya johnsoon", "intent": "typo", "seed": "user:rs_u_1995", "source": "template", "viewer": {"id": "rs_u_1984", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0228", "query": "splintered ledegr", "intent": "typo", "seed": "band:rs_b_2621", "source": "template", "viewer": {"id": "rs_u_1007", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0229", "query": "nein gravel", "intent": "typo", "seed": "band:rs_b_1713", "source": "template", "viewer": {"id": "rs_u_851", "city": "Austin"}, "split": "train"}
+{"qid": "q0230", "query": "Moonlit Strings Socity", "intent": "typo", "seed": "band:rs_b_1853", "source": "template", "viewer": {"id": "rs_u_486", "city": "Dallas"}, "split": "val"}
+{"qid": "q0231", "query": "hoeydew groove co.", "intent": "typo", "seed": "band:rs_b_572", "source": "template", "viewer": {"id": "rs_u_9", "city": "Houston"}, "split": "train"}
+{"qid": "q0232", "query": "subffloor sirens", "intent": "typo", "seed": "band:rs_b_4969", "source": "template", "viewer": {"id": "rs_u_1848", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0233", "query": "bloodline sermo", "intent": "typo", "seed": "band:rs_b_1388", "source": "template", "viewer": {"id": "rs_u_454", "city": "Dallas"}, "split": "test"}
+{"qid": "q0234", "query": "Bayou Rioot Engine", "intent": "typo", "seed": "band:rs_b_4235", "source": "template", "viewer": {"id": "rs_u_1839", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0235", "query": "kofisalzar2", "intent": "typo", "seed": "user:rs_u_1731", "source": "template", "viewer": {"id": "rs_u_579", "city": "Dallas"}, "split": "train"}
+{"qid": "q0236", "query": "lagbiappe lounge", "intent": "typo", "seed": "venue:rs_v_448", "source": "template", "viewer": {"id": "rs_u_799", "city": "Austin"}, "split": "train"}
+{"qid": "q0237", "query": "Ines Ttres", "intent": "typo", "seed": "user:rs_u_924", "source": "template", "viewer": {"id": "rs_u_965", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0238", "query": "Saltwate Sounf Co.", "intent": "typo", "seed": "venue:rs_v_23", "source": "template", "viewer": {"id": "rs_u_1653", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0239", "query": "the plaastic basement", "intent": "typo", "seed": "venue:rs_v_474", "source": "template", "viewer": {"id": "rs_u_1955", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0240", "query": "denton art pop", "intent": "genre_location", "seed": "band:rs_b_3581", "source": "llm", "viewer": {"id": "rs_u_1335", "city": "El Paso"}, "split": "train"}
+{"qid": "q0241", "query": "new orleans emo revival", "intent": "genre_location", "seed": "band:rs_b_4334", "source": "llm", "viewer": {"id": "rs_u_1707", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0242", "query": "college station rock bands", "intent": "genre_location", "seed": "band:rs_b_3993", "source": "llm", "viewer": {"id": "rs_u_479", "city": "Dallas"}, "split": "test"}
+{"qid": "q0243", "query": "dallas corridos tumbados shows", "intent": "genre_location", "seed": "show:rs_s_2647", "source": "llm", "viewer": {"id": "rs_u_405", "city": "Dallas"}, "split": "train"}
+{"qid": "q0244", "query": "dallas prog metal bands", "intent": "genre_location", "seed": "band:rs_b_1524", "source": "llm", "viewer": {"id": "rs_u_548", "city": "Dallas"}, "split": "train"}
+{"qid": "q0245", "query": "el paso boom bap", "intent": "genre_location", "seed": "band:rs_b_3297", "source": "llm", "viewer": {"id": "rs_u_1338", "city": "El Paso"}, "split": "train"}
+{"qid": "q0246", "query": "austin drill rap", "intent": "genre_location", "seed": "band:rs_b_2189", "source": "llm", "viewer": {"id": "rs_u_1592", "city": "College Station"}, "split": "train"}
+{"qid": "q0247", "query": "fort worth trap hip hop", "intent": "genre_location", "seed": "band:rs_b_2895", "source": "llm", "viewer": {"id": "rs_u_1175", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0248", "query": "austin punk bluegrass shows tonight", "intent": "genre_location", "seed": "show:rs_s_3900", "source": "llm", "viewer": {"id": "rs_u_746", "city": "Austin"}, "split": "test"}
+{"qid": "q0249", "query": "fort worth reggaeton latin bands", "intent": "genre_location", "seed": "band:rs_b_2933", "source": "llm", "viewer": {"id": "rs_u_1245", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0250", "query": "houston noise jam shows", "intent": "genre_location", "seed": "show:rs_s_1373", "source": "llm", "viewer": {"id": "rs_u_901", "city": "Austin"}, "split": "train"}
+{"qid": "q0251", "query": "fort worth red dirt shows this weekend", "intent": "genre_location", "seed": "show:rs_s_6259", "source": "llm", "viewer": {"id": "rs_u_1254", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0252", "query": "fort worth math rock shows", "intent": "genre_location", "seed": "show:rs_s_6179", "source": "llm", "viewer": {"id": "rs_u_171", "city": "Houston"}, "split": "val"}
+{"qid": "q0253", "query": "denton folk acoustic", "intent": "genre_location", "seed": "band:rs_b_3667", "source": "llm", "viewer": {"id": "rs_u_1621", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0254", "query": "houston bluegrass americana shows", "intent": "genre_location", "seed": "show:rs_s_275", "source": "llm", "viewer": {"id": "rs_u_123", "city": "Houston"}, "split": "val"}
+{"qid": "q0255", "query": "el paso drill music", "intent": "genre_location", "seed": "band:rs_b_3315", "source": "llm", "viewer": {"id": "rs_u_1307", "city": "El Paso"}, "split": "train"}
+{"qid": "q0256", "query": "oklahoma city psych folk", "intent": "genre_location", "seed": "band:rs_b_4835", "source": "llm", "viewer": {"id": "rs_u_1657", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0257", "query": "new orleans alt country dream pop", "intent": "genre_location", "seed": "show:rs_s_8452", "source": "llm", "viewer": {"id": "rs_u_1692", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0258", "query": "el paso corridos shows this weekend", "intent": "genre_location", "seed": "show:rs_s_6908", "source": "llm", "viewer": {"id": "rs_u_611", "city": "Dallas"}, "split": "train"}
+{"qid": "q0259", "query": "austin post punk shows tonight", "intent": "genre_location", "seed": "show:rs_s_3186", "source": "llm", "viewer": {"id": "rs_u_746", "city": "Austin"}, "split": "test"}
+{"qid": "q0260", "query": "el paso classical music", "intent": "genre_location", "seed": "band:rs_b_3312", "source": "llm", "viewer": {"id": "rs_u_910", "city": "Austin"}, "split": "train"}
+{"qid": "q0261", "query": "houston country americana shows", "intent": "genre_location", "seed": "show:rs_s_943", "source": "llm", "viewer": {"id": "rs_u_1178", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0262", "query": "austin crust punk thrash shows", "intent": "genre_location", "seed": "show:rs_s_3116", "source": "llm", "viewer": {"id": "rs_u_1624", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0263", "query": "college station experimental bands", "intent": "genre_location", "seed": "band:rs_b_3892", "source": "llm", "viewer": {"id": "rs_u_1570", "city": "College Station"}, "split": "train"}
+{"qid": "q0264", "query": "new orleans powerviolence hardcore", "intent": "genre_location", "seed": "band:rs_b_4156", "source": "llm", "viewer": {"id": "rs_u_221", "city": "Houston"}, "split": "train"}
+{"qid": "q0265", "query": "dallas noise rock shows tonight", "intent": "genre_location", "seed": "show:rs_s_2449", "source": "llm", "viewer": {"id": "rs_u_612", "city": "Dallas"}, "split": "val"}
+{"qid": "q0266", "query": "latin hardcore punk dallas", "intent": "genre_location", "seed": "show:rs_s_2032", "source": "llm", "viewer": {"id": "rs_u_417", "city": "Dallas"}, "split": "train"}
+{"qid": "q0267", "query": "new orleans alt country this weekend", "intent": "genre_location", "seed": "show:rs_s_8218", "source": "llm", "viewer": {"id": "rs_u_1618", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0268", "query": "oklahoma city experimental no wave bands", "intent": "genre_location", "seed": "band:rs_b_4745", "source": "llm", "viewer": {"id": "rs_u_1917", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0269", "query": "denton hip hop shows this weekend", "intent": "genre_location", "seed": "show:rs_s_7106", "source": "llm", "viewer": {"id": "rs_u_1445", "city": "Denton"}, "split": "val"}
+{"qid": "q0270", "query": "el paso breakcore electronic", "intent": "genre_location", "seed": "band:rs_b_3212", "source": "llm", "viewer": {"id": "rs_u_1334", "city": "El Paso"}, "split": "test"}
+{"qid": "q0271", "query": "new orleans noise rock bands", "intent": "genre_location", "seed": "band:rs_b_4565", "source": "llm", "viewer": {"id": "rs_u_1715", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0272", "query": "reggae world music oklahoma city", "intent": "genre_location", "seed": "show:rs_s_9533", "source": "llm", "viewer": {"id": "rs_u_1995", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0273", "query": "austin oi punk bands", "intent": "genre_location", "seed": "band:rs_b_1965", "source": "llm", "viewer": {"id": "rs_u_757", "city": "Austin"}, "split": "val"}
+{"qid": "q0274", "query": "new orleans red dirt country tonight", "intent": "genre_location", "seed": "show:rs_s_8013", "source": "llm", "viewer": {"id": "rs_u_1234", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0275", "query": "houston hyperpop electronic", "intent": "genre_location", "seed": "band:rs_b_263", "source": "llm", "viewer": {"id": "rs_u_539", "city": "Dallas"}, "split": "train"}
+{"qid": "q0276", "query": "houston bebop jazz", "intent": "genre_location", "seed": "band:rs_b_702", "source": "llm", "viewer": {"id": "rs_u_289", "city": "Houston"}, "split": "val"}
+{"qid": "q0277", "query": "el paso ska reggae show", "intent": "genre_location", "seed": "show:rs_s_6888", "source": "llm", "viewer": {"id": "rs_u_1858", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0278", "query": "dallas jazz bebop band", "intent": "genre_location", "seed": "band:rs_b_1275", "source": "llm", "viewer": {"id": "rs_u_429", "city": "Dallas"}, "split": "test"}
+{"qid": "q0279", "query": "fort worth bluegrass folk shows", "intent": "genre_location", "seed": "show:rs_s_6031", "source": "llm", "viewer": {"id": "rs_u_1245", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0280", "query": "denton americana punk this weekend", "intent": "genre_location", "seed": "show:rs_s_7001", "source": "llm", "viewer": {"id": "rs_u_1478", "city": "Denton"}, "split": "train"}
+{"qid": "q0281", "query": "fort worth post punk tonight", "intent": "genre_location", "seed": "show:rs_s_5831", "source": "llm", "viewer": {"id": "rs_u_1276", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0282", "query": "houston black metal shows", "intent": "genre_location", "seed": "show:rs_s_825", "source": "llm", "viewer": {"id": "rs_u_212", "city": "Houston"}, "split": "val"}
+{"qid": "q0283", "query": "new orleans red dirt country", "intent": "genre_location", "seed": "band:rs_b_4450", "source": "llm", "viewer": {"id": "rs_u_1665", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0284", "query": "austin emo screamo show", "intent": "genre_location", "seed": "show:rs_s_4318", "source": "llm", "viewer": {"id": "rs_u_770", "city": "Austin"}, "split": "val"}
+{"qid": "q0285", "query": "san antonio reggaeton bands", "intent": "genre_location", "seed": "band:rs_b_2727", "source": "llm", "viewer": {"id": "rs_u_986", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0286", "query": "dallas cloud rap artists", "intent": "genre_location", "seed": "band:rs_b_1519", "source": "llm", "viewer": {"id": "rs_u_400", "city": "Dallas"}, "split": "train"}
+{"qid": "q0287", "query": "dallas garage rock shows", "intent": "genre_location", "seed": "show:rs_s_3036", "source": "llm", "viewer": {"id": "rs_u_405", "city": "Dallas"}, "split": "train"}
+{"qid": "q0288", "query": "austin hip hop punk this weekend", "intent": "genre_location", "seed": "show:rs_s_4413", "source": "llm", "viewer": {"id": "rs_u_1750", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0289", "query": "houston death metal show tonight", "intent": "genre_location", "seed": "show:rs_s_1387", "source": "llm", "viewer": {"id": "rs_u_101", "city": "Houston"}, "split": "test"}
+{"qid": "q0290", "query": "singer songwriter folk houston", "intent": "genre_location", "seed": "band:rs_b_624", "source": "llm", "viewer": {"id": "rs_u_77", "city": "Houston"}, "split": "train"}
+{"qid": "q0291", "query": "honky tonk el paso tonight", "intent": "genre_location", "seed": "show:rs_s_6433", "source": "llm", "viewer": {"id": "rs_u_1323", "city": "El Paso"}, "split": "train"}
+{"qid": "q0292", "query": "punk shows fort worth", "intent": "genre_location", "seed": "show:rs_s_6180", "source": "llm", "viewer": {"id": "rs_u_1275", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0293", "query": "experimental drone el paso", "intent": "genre_location", "seed": "band:rs_b_3425", "source": "llm", "viewer": {"id": "rs_u_1325", "city": "El Paso"}, "split": "train"}
+{"qid": "q0294", "query": "garage rock jam fort worth", "intent": "genre_location", "seed": "show:rs_s_6279", "source": "llm", "viewer": {"id": "rs_u_1229", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0295", "query": "funk soul austin", "intent": "genre_location", "seed": "band:rs_b_2271", "source": "llm", "viewer": {"id": "rs_u_692", "city": "Austin"}, "split": "test"}
+{"qid": "q0296", "query": "underground hip hop dallas this weekend", "intent": "genre_location", "seed": "show:rs_s_2553", "source": "llm", "viewer": {"id": "rs_u_534", "city": "Dallas"}, "split": "train"}
+{"qid": "q0297", "query": "bedroom pop dallas", "intent": "genre_location", "seed": "band:rs_b_1389", "source": "llm", "viewer": {"id": "rs_u_574", "city": "Dallas"}, "split": "train"}
+{"qid": "q0298", "query": "emo shows san antonio", "intent": "genre_location", "seed": "show:rs_s_4844", "source": "llm", "viewer": {"id": "rs_u_1234", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0299", "query": "reggae el paso", "intent": "genre_location", "seed": "band:rs_b_3270", "source": "llm", "viewer": {"id": "rs_u_1295", "city": "El Paso"}, "split": "train"}
+{"qid": "q0300", "query": "psych rock austin tonight", "intent": "genre_location", "seed": "show:rs_s_4486", "source": "llm", "viewer": {"id": "rs_u_870", "city": "Austin"}, "split": "val"}
+{"qid": "q0301", "query": "deathcore fort worth", "intent": "genre_location", "seed": "show:rs_s_6099", "source": "llm", "viewer": {"id": "rs_u_1166", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0302", "query": "noise punk houston", "intent": "genre_location", "seed": "show:rs_s_66", "source": "llm", "viewer": {"id": "rs_u_179", "city": "Houston"}, "split": "train"}
+{"qid": "q0303", "query": "indie pop dallas this weekend", "intent": "genre_location", "seed": "show:rs_s_2744", "source": "llm", "viewer": {"id": "rs_u_445", "city": "Dallas"}, "split": "train"}
+{"qid": "q0304", "query": "psych rock new orleans", "intent": "genre_location", "seed": "show:rs_s_8369", "source": "llm", "viewer": {"id": "rs_u_1704", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0305", "query": "synth pop houston tonight", "intent": "genre_location", "seed": "show:rs_s_992", "source": "llm", "viewer": {"id": "rs_u_726", "city": "Austin"}, "split": "val"}
+{"qid": "q0306", "query": "post punk san antonio", "intent": "genre_location", "seed": "band:rs_b_2429", "source": "llm", "viewer": {"id": "rs_u_958", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0307", "query": "electronic ambient san antonio", "intent": "genre_location", "seed": "band:rs_b_2747", "source": "llm", "viewer": {"id": "rs_u_998", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0308", "query": "emo punk austin", "intent": "genre_location", "seed": "band:rs_b_1578", "source": "llm", "viewer": {"id": "rs_u_878", "city": "Austin"}, "split": "test"}
+{"qid": "q0309", "query": "folk singer songwriter dallas", "intent": "genre_location", "seed": "band:rs_b_875", "source": "llm", "viewer": {"id": "rs_u_786", "city": "Austin"}, "split": "val"}
+{"qid": "q0310", "query": "cloud rap austin", "intent": "genre_location", "seed": "band:rs_b_2019", "source": "llm", "viewer": {"id": "rs_u_769", "city": "Austin"}, "split": "test"}
+{"qid": "q0311", "query": "post rock el paso", "intent": "genre_location", "seed": "band:rs_b_3249", "source": "llm", "viewer": {"id": "rs_u_1340", "city": "El Paso"}, "split": "train"}
+{"qid": "q0312", "query": "neo soul houston", "intent": "genre_location", "seed": "band:rs_b_411", "source": "llm", "viewer": {"id": "rs_u_150", "city": "Houston"}, "split": "test"}
+{"qid": "q0313", "query": "bluegrass oklahoma city", "intent": "genre_location", "seed": "band:rs_b_4967", "source": "llm", "viewer": {"id": "rs_u_1994", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0314", "query": "boom bap oklahoma city this weekend", "intent": "genre_location", "seed": "show:rs_s_9229", "source": "llm", "viewer": {"id": "rs_u_1956", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0315", "query": "sludge metal shows el paso", "intent": "genre_location", "seed": "show:rs_s_6780", "source": "llm", "viewer": {"id": "rs_u_1369", "city": "El Paso"}, "split": "val"}
+{"qid": "q0316", "query": "tejano shows san antonio this weekend", "intent": "genre_location", "seed": "show:rs_s_5381", "source": "llm", "viewer": {"id": "rs_u_1025", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0317", "query": "electronic shows dallas tonight", "intent": "genre_location", "seed": "show:rs_s_2721", "source": "llm", "viewer": {"id": "rs_u_469", "city": "Dallas"}, "split": "test"}
+{"qid": "q0318", "query": "neo soul san antonio", "intent": "genre_location", "seed": "band:rs_b_2581", "source": "llm", "viewer": {"id": "rs_u_940", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0319", "query": "crust punk shows new orleans", "intent": "genre_location", "seed": "show:rs_s_8527", "source": "llm", "viewer": {"id": "rs_u_1780", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0320", "query": "noise rock el paso tonight", "intent": "genre_location", "seed": "show:rs_s_6866", "source": "llm", "viewer": {"id": "rs_u_776", "city": "Austin"}, "split": "train"}
+{"qid": "q0321", "query": "powerviolence bands san antonio", "intent": "genre_location", "seed": "band:rs_b_2308", "source": "llm", "viewer": {"id": "rs_u_942", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0322", "query": "psych rock shows austin", "intent": "genre_location", "seed": "show:rs_s_4223", "source": "llm", "viewer": {"id": "rs_u_652", "city": "Austin"}, "split": "train"}
+{"qid": "q0323", "query": "nu metal austin", "intent": "genre_location", "seed": "band:rs_b_1712", "source": "llm", "viewer": {"id": "rs_u_890", "city": "Austin"}, "split": "train"}
+{"qid": "q0324", "query": "post rock fort worth", "intent": "genre_location", "seed": "band:rs_b_3002", "source": "llm", "viewer": {"id": "rs_u_1184", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0325", "query": "funk neo soul new orleans", "intent": "genre_location", "seed": "band:rs_b_4332", "source": "llm", "viewer": {"id": "rs_u_35", "city": "Houston"}, "split": "val"}
+{"qid": "q0326", "query": "house dubstep houston", "intent": "genre_location", "seed": "band:rs_b_591", "source": "llm", "viewer": {"id": "rs_u_259", "city": "Houston"}, "split": "train"}
+{"qid": "q0327", "query": "blues bands fort worth", "intent": "genre_location", "seed": "band:rs_b_3012", "source": "llm", "viewer": {"id": "rs_u_1160", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0328", "query": "dream pop oklahoma city", "intent": "genre_location", "seed": "band:rs_b_4856", "source": "llm", "viewer": {"id": "rs_u_1971", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0329", "query": "stoner rock austin this weekend", "intent": "genre_location", "seed": "show:rs_s_4213", "source": "llm", "viewer": {"id": "rs_u_780", "city": "Austin"}, "split": "val"}
+{"qid": "q0330", "query": "gospel soul dallas", "intent": "genre_location", "seed": "band:rs_b_1273", "source": "llm", "viewer": {"id": "rs_u_527", "city": "Dallas"}, "split": "train"}
+{"qid": "q0331", "query": "power pop houston", "intent": "genre_location", "seed": "band:rs_b_491", "source": "llm", "viewer": {"id": "rs_u_193", "city": "Houston"}, "split": "train"}
+{"qid": "q0332", "query": "red dirt austin tonight", "intent": "genre_location", "seed": "show:rs_s_3693", "source": "llm", "viewer": {"id": "rs_u_810", "city": "Austin"}, "split": "train"}
+{"qid": "q0333", "query": "underground hip hop fort worth", "intent": "genre_location", "seed": "band:rs_b_3159", "source": "llm", "viewer": {"id": "rs_u_1159", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0334", "query": "honky tonk fort worth", "intent": "genre_location", "seed": "band:rs_b_2935", "source": "llm", "viewer": {"id": "rs_u_904", "city": "Austin"}, "split": "test"}
+{"qid": "q0335", "query": "ska punk austin", "intent": "genre_location", "seed": "band:rs_b_1888", "source": "llm", "viewer": {"id": "rs_u_111", "city": "Houston"}, "split": "test"}
+{"qid": "q0336", "query": "post punk shows austin tonight", "intent": "genre_location", "seed": "show:rs_s_3169", "source": "llm", "viewer": {"id": "rs_u_705", "city": "Austin"}, "split": "train"}
+{"qid": "q0337", "query": "experimental hardcore new orleans", "intent": "genre_location", "seed": "band:rs_b_4034", "source": "llm", "viewer": {"id": "rs_u_1755", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0338", "query": "alt rock san antonio", "intent": "genre_location", "seed": "band:rs_b_2601", "source": "llm", "viewer": {"id": "rs_u_92", "city": "Houston"}, "split": "train"}
+{"qid": "q0339", "query": "math rock dallas this weekend", "intent": "genre_location", "seed": "show:rs_s_2579", "source": "llm", "viewer": {"id": "rs_u_1018", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0340", "query": "bedroom pop austin", "intent": "genre_location", "seed": "band:rs_b_1849", "source": "llm", "viewer": {"id": "rs_u_819", "city": "Austin"}, "split": "train"}
+{"qid": "q0341", "query": "soul r&b austin this weekend", "intent": "genre_location", "seed": "show:rs_s_3373", "source": "llm", "viewer": {"id": "rs_u_653", "city": "Austin"}, "split": "train"}
+{"qid": "q0342", "query": "emo new orleans tonight", "intent": "genre_location", "seed": "show:rs_s_8099", "source": "llm", "viewer": {"id": "rs_u_1830", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0343", "query": "drill hip hop austin", "intent": "genre_location", "seed": "band:rs_b_2050", "source": "llm", "viewer": {"id": "rs_u_889", "city": "Austin"}, "split": "val"}
+{"qid": "q0344", "query": "drone noise houston", "intent": "genre_location", "seed": "show:rs_s_1417", "source": "llm", "viewer": {"id": "rs_u_72", "city": "Houston"}, "split": "train"}
+{"qid": "q0345", "query": "jam band san antonio", "intent": "genre_location", "seed": "band:rs_b_2784", "source": "llm", "viewer": {"id": "rs_u_986", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0346", "query": "bluegrass houston", "intent": "genre_location", "seed": "band:rs_b_711", "source": "llm", "viewer": {"id": "rs_u_217", "city": "Houston"}, "split": "val"}
+{"qid": "q0347", "query": "grindcore dallas", "intent": "genre_location", "seed": "band:rs_b_1191", "source": "llm", "viewer": {"id": "rs_u_870", "city": "Austin"}, "split": "train"}
+{"qid": "q0348", "query": "electronic new orleans", "intent": "genre_location", "seed": "band:rs_b_4136", "source": "llm", "viewer": {"id": "rs_u_1649", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0349", "query": "neo soul austin", "intent": "genre_location", "seed": "band:rs_b_1903", "source": "llm", "viewer": {"id": "rs_u_425", "city": "Dallas"}, "split": "train"}
+{"qid": "q0350", "query": "power pop san antonio this weekend", "intent": "genre_location", "seed": "show:rs_s_4871", "source": "llm", "viewer": {"id": "rs_u_800", "city": "Austin"}, "split": "train"}
+{"qid": "q0351", "query": "latin rock houston", "intent": "genre_location", "seed": "band:rs_b_32", "source": "llm", "viewer": {"id": "rs_u_1076", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0352", "query": "experimental fort worth", "intent": "genre_location", "seed": "band:rs_b_2940", "source": "llm", "viewer": {"id": "rs_u_328", "city": "Houston"}, "split": "train"}
+{"qid": "q0353", "query": "breakcore oklahoma city", "intent": "genre_location", "seed": "band:rs_b_4801", "source": "llm", "viewer": {"id": "rs_u_1936", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0354", "query": "pop punk fort worth", "intent": "genre_location", "seed": "band:rs_b_2854", "source": "llm", "viewer": {"id": "rs_u_1273", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0355", "query": "surf rock denton tonight", "intent": "genre_location", "seed": "show:rs_s_7212", "source": "llm", "viewer": {"id": "rs_u_1482", "city": "Denton"}, "split": "train"}
+{"qid": "q0356", "query": "trap oklahoma city", "intent": "genre_location", "seed": "show:rs_s_9665", "source": "llm", "viewer": {"id": "rs_u_1872", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0357", "query": "free jazz oklahoma city", "intent": "genre_location", "seed": "band:rs_b_4791", "source": "llm", "viewer": {"id": "rs_u_1895", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0358", "query": "shoegaze dallas this weekend", "intent": "genre_location", "seed": "show:rs_s_3075", "source": "llm", "viewer": {"id": "rs_u_351", "city": "Dallas"}, "split": "test"}
+{"qid": "q0359", "query": "prog rock san antonio", "intent": "genre_location", "seed": "show:rs_s_5635", "source": "llm", "viewer": {"id": "rs_u_922", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0360", "query": "rent overdrive pedal dallas", "intent": "gear", "seed": "listing:rs_l_670", "source": "llm", "viewer": {"id": "rs_u_527", "city": "Dallas"}, "split": "train"}
+{"qid": "q0361", "query": "vox ac30 amp for sale houston", "intent": "gear", "seed": "listing:rs_l_294", "source": "llm", "viewer": {"id": "rs_u_390", "city": "Dallas"}, "split": "test"}
+{"qid": "q0362", "query": "used mic stands houston cheap", "intent": "gear", "seed": "listing:rs_l_18", "source": "llm", "viewer": {"id": "rs_u_1245", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0363", "query": "fender precision bass for sale denton", "intent": "gear", "seed": "listing:rs_l_2151", "source": "llm", "viewer": {"id": "rs_u_1402", "city": "Denton"}, "split": "train"}
+{"qid": "q0364", "query": "used pa system for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2555", "source": "llm", "viewer": {"id": "rs_u_983", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0365", "query": "juno 106 synth fort worth", "intent": "gear", "seed": "listing:rs_l_1884", "source": "llm", "viewer": {"id": "rs_u_1274", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0366", "query": "rent bass for weekend austin", "intent": "gear", "seed": "listing:rs_l_1251", "source": "llm", "viewer": {"id": "rs_u_918", "city": "Austin"}, "split": "train"}
+{"qid": "q0367", "query": "drum mic kit for sale dallas", "intent": "gear", "seed": "listing:rs_l_919", "source": "llm", "viewer": {"id": "rs_u_1979", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0368", "query": "rent electric guitar dallas cheap", "intent": "gear", "seed": "listing:rs_l_813", "source": "llm", "viewer": {"id": "rs_u_500", "city": "Dallas"}, "split": "train"}
+{"qid": "q0369", "query": "octave pedal rental austin week", "intent": "gear", "seed": "listing:rs_l_1093", "source": "llm", "viewer": {"id": "rs_u_920", "city": "Austin"}, "split": "train"}
+{"qid": "q0370", "query": "guitar rack stand new orleans cash", "intent": "gear", "seed": "listing:rs_l_2407", "source": "llm", "viewer": {"id": "rs_u_1653", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0371", "query": "pog octave pedal dallas used", "intent": "gear", "seed": "listing:rs_l_610", "source": "llm", "viewer": {"id": "rs_u_1712", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0372", "query": "precision bass rental for gigs austin", "intent": "gear", "seed": "listing:rs_l_1206", "source": "llm", "viewer": {"id": "rs_u_631", "city": "Austin"}, "split": "val"}
+{"qid": "q0373", "query": "powered speakers rental houston", "intent": "gear", "seed": "listing:rs_l_189", "source": "llm", "viewer": {"id": "rs_u_925", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0374", "query": "dmx lighting controller san antonio", "intent": "gear", "seed": "listing:rs_l_1444", "source": "llm", "viewer": {"id": "rs_u_1014", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0375", "query": "korg ms-20 synth for sale el paso", "intent": "gear", "seed": "listing:rs_l_2076", "source": "llm", "viewer": {"id": "rs_u_1365", "city": "El Paso"}, "split": "train"}
+{"qid": "q0376", "query": "analog compressor for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2507", "source": "llm", "viewer": {"id": "rs_u_1749", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0377", "query": "studio recording gear rent dallas", "intent": "gear", "seed": "listing:rs_l_793", "source": "llm", "viewer": {"id": "rs_u_409", "city": "Dallas"}, "split": "val"}
+{"qid": "q0378", "query": "dmx controller rental new orleans", "intent": "gear", "seed": "listing:rs_l_2732", "source": "llm", "viewer": {"id": "rs_u_1838", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0379", "query": "road case rental fort worth", "intent": "gear", "seed": "listing:rs_l_1852", "source": "llm", "viewer": {"id": "rs_u_13", "city": "Houston"}, "split": "train"}
+{"qid": "q0380", "query": "dmx controller for sale austin", "intent": "gear", "seed": "listing:rs_l_961", "source": "llm", "viewer": {"id": "rs_u_904", "city": "Austin"}, "split": "train"}
+{"qid": "q0381", "query": "gibson sg for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2401", "source": "llm", "viewer": {"id": "rs_u_1610", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0382", "query": "korg ms-20 dallas cash", "intent": "gear", "seed": "listing:rs_l_609", "source": "llm", "viewer": {"id": "rs_u_55", "city": "Houston"}, "split": "val"}
+{"qid": "q0383", "query": "studio monitors rent denton", "intent": "gear", "seed": "listing:rs_l_2175", "source": "llm", "viewer": {"id": "rs_u_376", "city": "Dallas"}, "split": "val"}
+{"qid": "q0384", "query": "used dw bass drum pedal houston", "intent": "gear", "seed": "listing:rs_l_406", "source": "llm", "viewer": {"id": "rs_u_166", "city": "Houston"}, "split": "train"}
+{"qid": "q0385", "query": "rent neumann condenser mic austin", "intent": "gear", "seed": "listing:rs_l_1231", "source": "llm", "viewer": {"id": "rs_u_670", "city": "Austin"}, "split": "val"}
+{"qid": "q0386", "query": "les paul for sale el paso", "intent": "gear", "seed": "listing:rs_l_2066", "source": "llm", "viewer": {"id": "rs_u_1348", "city": "El Paso"}, "split": "test"}
+{"qid": "q0387", "query": "marshall crunch amp for sale austin", "intent": "gear", "seed": "listing:rs_l_1066", "source": "llm", "viewer": {"id": "rs_u_712", "city": "Austin"}, "split": "train"}
+{"qid": "q0388", "query": "rent mesa boogie amp san antonio", "intent": "gear", "seed": "listing:rs_l_1638", "source": "llm", "viewer": {"id": "rs_u_701", "city": "Austin"}, "split": "train"}
+{"qid": "q0389", "query": "fender precision bass el paso", "intent": "gear", "seed": "listing:rs_l_2000", "source": "llm", "viewer": {"id": "rs_u_1358", "city": "El Paso"}, "split": "val"}
+{"qid": "q0390", "query": "rent marshall head san antonio", "intent": "gear", "seed": "listing:rs_l_1612", "source": "llm", "viewer": {"id": "rs_u_944", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0391", "query": "keyboard stand rental new orleans", "intent": "gear", "seed": "listing:rs_l_2542", "source": "llm", "viewer": {"id": "rs_u_1808", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0392", "query": "drum pedal rental nola", "intent": "gear", "seed": "listing:rs_l_2493", "source": "llm", "viewer": {"id": "rs_u_401", "city": "Dallas"}, "split": "train"}
+{"qid": "q0393", "query": "nord keyboard rental fort worth", "intent": "gear", "seed": "listing:rs_l_1881", "source": "llm", "viewer": {"id": "rs_u_1232", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0394", "query": "pedalboard with power supply houston", "intent": "gear", "seed": "listing:rs_l_401", "source": "llm", "viewer": {"id": "rs_u_1237", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0395", "query": "dynamic mic rental dallas", "intent": "gear", "seed": "listing:rs_l_707", "source": "llm", "viewer": {"id": "rs_u_402", "city": "Dallas"}, "split": "train"}
+{"qid": "q0396", "query": "home studio bundle denton for sale", "intent": "gear", "seed": "listing:rs_l_2246", "source": "llm", "viewer": {"id": "rs_u_1405", "city": "Denton"}, "split": "test"}
+{"qid": "q0397", "query": "vox ac30 for sale houston", "intent": "gear", "seed": "listing:rs_l_44", "source": "llm", "viewer": {"id": "rs_u_52", "city": "Houston"}, "split": "train"}
+{"qid": "q0398", "query": "rickenbacker bass rental college station", "intent": "gear", "seed": "listing:rs_l_2266", "source": "llm", "viewer": {"id": "rs_u_1563", "city": "College Station"}, "split": "val"}
+{"qid": "q0399", "query": "mic stands for sale denton", "intent": "gear", "seed": "listing:rs_l_2114", "source": "llm", "viewer": {"id": "rs_u_1464", "city": "Denton"}, "split": "train"}
+{"qid": "q0400", "query": "cheap vocal mic dallas", "intent": "gear", "seed": "listing:rs_l_862", "source": "llm", "viewer": {"id": "rs_u_1557", "city": "College Station"}, "split": "test"}
+{"qid": "q0401", "query": "orange amp for sale houston", "intent": "gear", "seed": "listing:rs_l_203", "source": "llm", "viewer": {"id": "rs_u_1868", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0402", "query": "ludwig drum kit for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2655", "source": "llm", "viewer": {"id": "rs_u_1631", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0403", "query": "telecaster rental new orleans", "intent": "gear", "seed": "listing:rs_l_2653", "source": "llm", "viewer": {"id": "rs_u_1642", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0404", "query": "nord stage rental austin", "intent": "gear", "seed": "listing:rs_l_945", "source": "llm", "viewer": {"id": "rs_u_841", "city": "Austin"}, "split": "train"}
+{"qid": "q0405", "query": "nord keyboard for sale denton", "intent": "gear", "seed": "listing:rs_l_2199", "source": "llm", "viewer": {"id": "rs_u_1405", "city": "Denton"}, "split": "val"}
+{"qid": "q0406", "query": "lighting rig rental denton", "intent": "gear", "seed": "listing:rs_l_2125", "source": "llm", "viewer": {"id": "rs_u_176", "city": "Houston"}, "split": "train"}
+{"qid": "q0407", "query": "mic stands for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2463", "source": "llm", "viewer": {"id": "rs_u_1709", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0408", "query": "zildjian cymbals for sale austin", "intent": "gear", "seed": "listing:rs_l_1042", "source": "llm", "viewer": {"id": "rs_u_1870", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0409", "query": "cheap guitar rack fort worth", "intent": "gear", "seed": "listing:rs_l_1872", "source": "llm", "viewer": {"id": "rs_u_1264", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0410", "query": "drum kit rent oklahoma city recording", "intent": "gear", "seed": "listing:rs_l_2842", "source": "llm", "viewer": {"id": "rs_u_1861", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0411", "query": "octave pedal rental new orleans", "intent": "gear", "seed": "listing:rs_l_2692", "source": "llm", "viewer": {"id": "rs_u_1823", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0412", "query": "rent gibson sg college station", "intent": "gear", "seed": "listing:rs_l_2340", "source": "llm", "viewer": {"id": "rs_u_1557", "city": "College Station"}, "split": "train"}
+{"qid": "q0413", "query": "rent rickenbacker bass dallas", "intent": "gear", "seed": "listing:rs_l_679", "source": "llm", "viewer": {"id": "rs_u_478", "city": "Dallas"}, "split": "train"}
+{"qid": "q0414", "query": "octave pedal rent dallas", "intent": "gear", "seed": "listing:rs_l_816", "source": "llm", "viewer": {"id": "rs_u_518", "city": "Dallas"}, "split": "train"}
+{"qid": "q0415", "query": "gig bag rental fort worth", "intent": "gear", "seed": "listing:rs_l_1772", "source": "llm", "viewer": {"id": "rs_u_1239", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0416", "query": "cheap audio interface oklahoma city", "intent": "gear", "seed": "listing:rs_l_2991", "source": "llm", "viewer": {"id": "rs_u_1872", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0417", "query": "buy rickenbacker 330 new orleans", "intent": "gear", "seed": "listing:rs_l_2444", "source": "llm", "viewer": {"id": "rs_u_1834", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0418", "query": "twin reverb for sale houston", "intent": "gear", "seed": "listing:rs_l_301", "source": "llm", "viewer": {"id": "rs_u_231", "city": "Houston"}, "split": "train"}
+{"qid": "q0419", "query": "svt bass head college station", "intent": "gear", "seed": "listing:rs_l_2321", "source": "llm", "viewer": {"id": "rs_u_1515", "city": "College Station"}, "split": "train"}
+{"qid": "q0420", "query": "rent gretsch drum kit oklahoma city", "intent": "gear", "seed": "listing:rs_l_2888", "source": "llm", "viewer": {"id": "rs_u_1907", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0421", "query": "serato controller rent new orleans", "intent": "gear", "seed": "listing:rs_l_2539", "source": "llm", "viewer": {"id": "rs_u_267", "city": "Houston"}, "split": "train"}
+{"qid": "q0422", "query": "tube screamer rental okc", "intent": "gear", "seed": "listing:rs_l_2772", "source": "llm", "viewer": {"id": "rs_u_1861", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0423", "query": "rent dj controller oklahoma city", "intent": "gear", "seed": "listing:rs_l_2823", "source": "llm", "viewer": {"id": "rs_u_1974", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0424", "query": "used drum set college station", "intent": "gear", "seed": "listing:rs_l_2294", "source": "llm", "viewer": {"id": "rs_u_1519", "city": "College Station"}, "split": "train"}
+{"qid": "q0425", "query": "road case for 1x12 dallas", "intent": "gear", "seed": "listing:rs_l_901", "source": "llm", "viewer": {"id": "rs_u_593", "city": "Dallas"}, "split": "val"}
+{"qid": "q0426", "query": "rent juno 106 new orleans", "intent": "gear", "seed": "listing:rs_l_2665", "source": "llm", "viewer": {"id": "rs_u_1733", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0427", "query": "led par can rental dallas", "intent": "gear", "seed": "listing:rs_l_602", "source": "llm", "viewer": {"id": "rs_u_1723", "city": "New Orleans"}, "split": "val"}
+{"qid": "q0428", "query": "beginner home studio bundle san antonio", "intent": "gear", "seed": "listing:rs_l_1619", "source": "llm", "viewer": {"id": "rs_u_1030", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0429", "query": "rent mic stands okc", "intent": "gear", "seed": "listing:rs_l_2910", "source": "llm", "viewer": {"id": "rs_u_1547", "city": "College Station"}, "split": "test"}
+{"qid": "q0430", "query": "vintage rhodes for sale new orleans", "intent": "gear", "seed": "listing:rs_l_2500", "source": "llm", "viewer": {"id": "rs_u_1768", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0431", "query": "bass for sale houston under 1000", "intent": "gear", "seed": "listing:rs_l_173", "source": "llm", "viewer": {"id": "rs_u_1452", "city": "Denton"}, "split": "test"}
+{"qid": "q0432", "query": "rent rhodes piano austin", "intent": "gear", "seed": "listing:rs_l_1180", "source": "llm", "viewer": {"id": "rs_u_882", "city": "Austin"}, "split": "train"}
+{"qid": "q0433", "query": "analog synth for sale san antonio", "intent": "gear", "seed": "listing:rs_l_1667", "source": "llm", "viewer": {"id": "rs_u_950", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0434", "query": "jbl stage monitor wedges san antonio", "intent": "gear", "seed": "listing:rs_l_1687", "source": "llm", "viewer": {"id": "rs_u_1085", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0435", "query": "cheap fuzz pedal houston under 400", "intent": "gear", "seed": "listing:rs_l_447", "source": "llm", "viewer": {"id": "rs_u_1498", "city": "Denton"}, "split": "train"}
+{"qid": "q0436", "query": "used music man bass el paso", "intent": "gear", "seed": "listing:rs_l_1990", "source": "llm", "viewer": {"id": "rs_u_1153", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0437", "query": "moog synth for sale san antonio", "intent": "gear", "seed": "listing:rs_l_1443", "source": "llm", "viewer": {"id": "rs_u_1055", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0438", "query": "pedalboard with power supply college station", "intent": "gear", "seed": "listing:rs_l_2383", "source": "llm", "viewer": {"id": "rs_u_124", "city": "Houston"}, "split": "train"}
+{"qid": "q0439", "query": "rent roland jc-120 okc", "intent": "gear", "seed": "listing:rs_l_2787", "source": "llm", "viewer": {"id": "rs_u_1955", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0440", "query": "rent gibson les paul austin", "intent": "gear", "seed": "listing:rs_l_1262", "source": "llm", "viewer": {"id": "rs_u_896", "city": "Austin"}, "split": "val"}
+{"qid": "q0441", "query": "marshall head rental okc", "intent": "gear", "seed": "listing:rs_l_2955", "source": "llm", "viewer": {"id": "rs_u_1877", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0442", "query": "rent overdrive pedal houston", "intent": "gear", "seed": "listing:rs_l_51", "source": "llm", "viewer": {"id": "rs_u_175", "city": "Houston"}, "split": "test"}
+{"qid": "q0443", "query": "serato dj controller college station", "intent": "gear", "seed": "listing:rs_l_2374", "source": "llm", "viewer": {"id": "rs_u_1584", "city": "College Station"}, "split": "train"}
+{"qid": "q0444", "query": "beginner drum kit dallas under 300", "intent": "gear", "seed": "listing:rs_l_514", "source": "llm", "viewer": {"id": "rs_u_948", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0445", "query": "rent electric guitar denton tx", "intent": "gear", "seed": "listing:rs_l_2111", "source": "llm", "viewer": {"id": "rs_u_1427", "city": "Denton"}, "split": "train"}
+{"qid": "q0446", "query": "pedalboard with power supply dallas", "intent": "gear", "seed": "listing:rs_l_601", "source": "llm", "viewer": {"id": "rs_u_538", "city": "Dallas"}, "split": "train"}
+{"qid": "q0447", "query": "rent drum pedal denton", "intent": "gear", "seed": "listing:rs_l_2133", "source": "llm", "viewer": {"id": "rs_u_1467", "city": "Denton"}, "split": "test"}
+{"qid": "q0448", "query": "hollow body gretsch guitar okc with case", "intent": "gear", "seed": "listing:rs_l_2958", "source": "llm", "viewer": {"id": "rs_u_312", "city": "Houston"}, "split": "train"}
+{"qid": "q0449", "query": "used les paul for sale denton", "intent": "gear", "seed": "listing:rs_l_2244", "source": "llm", "viewer": {"id": "rs_u_1495", "city": "Denton"}, "split": "train"}
+{"qid": "q0450", "query": "san antonio booker to fill my bill", "intent": "descriptive", "seed": "user:rs_u_1139", "source": "llm", "viewer": {"id": "rs_u_1298", "city": "El Paso"}, "split": "val"}
+{"qid": "q0451", "query": "free electronic solo set 21+ el paso", "intent": "descriptive", "seed": "show:rs_s_6592", "source": "llm", "viewer": {"id": "rs_u_376", "city": "Dallas"}, "split": "val"}
+{"qid": "q0452", "query": "mid size austin room with rooftop patio", "intent": "descriptive", "seed": "venue:rs_v_215", "source": "llm", "viewer": {"id": "rs_u_667", "city": "Austin"}, "split": "test"}
+{"qid": "q0453", "query": "oklahoma city sound guy clean mixes", "intent": "descriptive", "seed": "user:rs_u_1998", "source": "llm", "viewer": {"id": "rs_u_1956", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0454", "query": "houston guitar alt rock big choruses", "intent": "descriptive", "seed": "band:rs_b_631", "source": "llm", "viewer": {"id": "rs_u_128", "city": "Houston"}, "split": "train"}
+{"qid": "q0455", "query": "dallas synth pop night 21+ cover", "intent": "descriptive", "seed": "show:rs_s_2241", "source": "llm", "viewer": {"id": "rs_u_456", "city": "Dallas"}, "split": "train"}
+{"qid": "q0456", "query": "el paso all ages dusty shoegaze night", "intent": "descriptive", "seed": "show:rs_s_6561", "source": "llm", "viewer": {"id": "rs_u_240", "city": "Houston"}, "split": "val"}
+{"qid": "q0457", "query": "fort worth loose garage jam band", "intent": "descriptive", "seed": "band:rs_b_2879", "source": "llm", "viewer": {"id": "rs_u_459", "city": "Dallas"}, "split": "val"}
+{"qid": "q0458", "query": "dallas pedal steel country with church feel", "intent": "descriptive", "seed": "band:rs_b_1273", "source": "llm", "viewer": {"id": "rs_u_1059", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0459", "query": "small austin room mezcal bar electronic", "intent": "descriptive", "seed": "venue:rs_v_159", "source": "llm", "viewer": {"id": "rs_u_1325", "city": "El Paso"}, "split": "train"}
+{"qid": "q0460", "query": "austin hardcore blasts into smooth soul", "intent": "descriptive", "seed": "band:rs_b_2204", "source": "llm", "viewer": {"id": "rs_u_725", "city": "Austin"}, "split": "test"}
+{"qid": "q0461", "query": "houston crushing slow metal heavy riffs", "intent": "descriptive", "seed": "band:rs_b_266", "source": "llm", "viewer": {"id": "rs_u_170", "city": "Houston"}, "split": "train"}
+{"qid": "q0462", "query": "san antonio dance floor bar cover bands", "intent": "descriptive", "seed": "venue:rs_v_239", "source": "llm", "viewer": {"id": "rs_u_958", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0463", "query": "houston frantic emo screamo band", "intent": "descriptive", "seed": "band:rs_b_349", "source": "llm", "viewer": {"id": "rs_u_324", "city": "Houston"}, "split": "test"}
+{"qid": "q0464", "query": "san antonio monitor mix engineer zero feedback", "intent": "descriptive", "seed": "user:rs_u_1109", "source": "llm", "viewer": {"id": "rs_u_1000", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0465", "query": "fort worth math rock double bill", "intent": "descriptive", "seed": "show:rs_s_5761", "source": "llm", "viewer": {"id": "rs_u_1201", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0466", "query": "austin guitar repair setup shop", "intent": "descriptive", "seed": "user:rs_u_764", "source": "llm", "viewer": {"id": "rs_u_799", "city": "Austin"}, "split": "val"}
+{"qid": "q0467", "query": "fort worth punk all ages night", "intent": "descriptive", "seed": "show:rs_s_5777", "source": "llm", "viewer": {"id": "rs_u_1194", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0468", "query": "college station swirling post punk 21+ ballroom", "intent": "descriptive", "seed": "show:rs_s_7887", "source": "llm", "viewer": {"id": "rs_u_1532", "city": "College Station"}, "split": "train"}
+{"qid": "q0469", "query": "okc surf dream pop show tbd", "intent": "descriptive", "seed": "show:rs_s_9811", "source": "llm", "viewer": {"id": "rs_u_1567", "city": "College Station"}, "split": "train"}
+{"qid": "q0470", "query": "okc music writer for interviews", "intent": "descriptive", "seed": "user:rs_u_1951", "source": "llm", "viewer": {"id": "rs_u_1895", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0471", "query": "dallas luthier fret work vintage guitar", "intent": "descriptive", "seed": "user:rs_u_446", "source": "llm", "viewer": {"id": "rs_u_77", "city": "Houston"}, "split": "train"}
+{"qid": "q0472", "query": "fort worth long hardcore bill early doors", "intent": "descriptive", "seed": "show:rs_s_5812", "source": "llm", "viewer": {"id": "rs_u_1280", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0473", "query": "fort worth wall of fuzz shoegaze", "intent": "descriptive", "seed": "band:rs_b_3029", "source": "llm", "viewer": {"id": "rs_u_18", "city": "Houston"}, "split": "train"}
+{"qid": "q0474", "query": "okc nu metal turntable band", "intent": "descriptive", "seed": "band:rs_b_4634", "source": "llm", "viewer": {"id": "rs_u_1943", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0475", "query": "sound engineer for live shows in houston", "intent": "descriptive", "seed": "user:rs_u_48", "source": "llm", "viewer": {"id": "rs_u_89", "city": "Houston"}, "split": "train"}
+{"qid": "q0476", "query": "loud sweaty punk show night denton", "intent": "descriptive", "seed": "show:rs_s_7214", "source": "llm", "viewer": {"id": "rs_u_1432", "city": "Denton"}, "split": "train"}
+{"qid": "q0477", "query": "someone to shoot live gigs, low light", "intent": "descriptive", "seed": "user:rs_u_708", "source": "llm", "viewer": {"id": "rs_u_818", "city": "Austin"}, "split": "train"}
+{"qid": "q0478", "query": "mid-large theater with balcony for touring acts", "intent": "descriptive", "seed": "venue:rs_v_273", "source": "llm", "viewer": {"id": "rs_u_1119", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0479", "query": "cozy room for banjo and americana, austin", "intent": "descriptive", "seed": "venue:rs_v_176", "source": "llm", "viewer": {"id": "rs_u_680", "city": "Austin"}, "split": "val"}
+{"qid": "q0480", "query": "heavy hardcore and emo bill, 18+ night", "intent": "descriptive", "seed": "show:rs_s_4641", "source": "llm", "viewer": {"id": "rs_u_1006", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0481", "query": "booker who puts together local bills in houston", "intent": "descriptive", "seed": "user:rs_u_92", "source": "llm", "viewer": {"id": "rs_u_63", "city": "Houston"}, "split": "train"}
+{"qid": "q0482", "query": "glitchy mathy electronic music with odd rhythms", "intent": "descriptive", "seed": "band:rs_b_1787", "source": "llm", "viewer": {"id": "rs_u_750", "city": "Austin"}, "split": "val"}
+{"qid": "q0483", "query": "hard trap beats with gritty hooks, austin", "intent": "descriptive", "seed": "band:rs_b_2246", "source": "llm", "viewer": {"id": "rs_u_157", "city": "Houston"}, "split": "train"}
+{"qid": "q0484", "query": "upbeat ska and indie pop night in dallas", "intent": "descriptive", "seed": "show:rs_s_2953", "source": "llm", "viewer": {"id": "rs_u_1924", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0485", "query": "midsize room with good PA for indie", "intent": "descriptive", "seed": "venue:rs_v_297", "source": "llm", "viewer": {"id": "rs_u_1189", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0486", "query": "noise and drone show in houston", "intent": "descriptive", "seed": "show:rs_s_8", "source": "llm", "viewer": {"id": "rs_u_308", "city": "Houston"}, "split": "val"}
+{"qid": "q0487", "query": "chill loft show, soul and regional mexican vibes", "intent": "descriptive", "seed": "show:rs_s_7074", "source": "llm", "viewer": {"id": "rs_u_1046", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0488", "query": "tiny living room house show space, quiet sets", "intent": "descriptive", "seed": "venue:rs_v_288", "source": "llm", "viewer": {"id": "rs_u_1226", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0489", "query": "garage and jangly four-band night, 18+", "intent": "descriptive", "seed": "show:rs_s_8677", "source": "llm", "viewer": {"id": "rs_u_1838", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0490", "query": "moody synth alt rock show, big room", "intent": "descriptive", "seed": "show:rs_s_975", "source": "llm", "viewer": {"id": "rs_u_252", "city": "Houston"}, "split": "train"}
+{"qid": "q0491", "query": "guitar repair and setup shop in denton", "intent": "descriptive", "seed": "user:rs_u_1496", "source": "llm", "viewer": {"id": "rs_u_1427", "city": "Denton"}, "split": "train"}
+{"qid": "q0492", "query": "small punk and garage room, good sound", "intent": "descriptive", "seed": "venue:rs_v_276", "source": "llm", "viewer": {"id": "rs_u_979", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0493", "query": "sweaty late-night techno and blues sets, denton", "intent": "descriptive", "seed": "band:rs_b_3735", "source": "llm", "viewer": {"id": "rs_u_807", "city": "Austin"}, "split": "val"}
+{"qid": "q0494", "query": "dj looking for booking gigs in dallas", "intent": "descriptive", "seed": "user:rs_u_606", "source": "llm", "viewer": {"id": "rs_u_430", "city": "Dallas"}, "split": "val"}
+{"qid": "q0495", "query": "booker putting shows together at denton venues", "intent": "descriptive", "seed": "user:rs_u_1486", "source": "llm", "viewer": {"id": "rs_u_619", "city": "Dallas"}, "split": "train"}
+{"qid": "q0496", "query": "old restored auditorium with plush seats", "intent": "descriptive", "seed": "venue:rs_v_300", "source": "llm", "viewer": {"id": "rs_u_1258", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0497", "query": "small bar with outdoor stage for country", "intent": "descriptive", "seed": "venue:rs_v_73", "source": "llm", "viewer": {"id": "rs_u_1326", "city": "El Paso"}, "split": "test"}
+{"qid": "q0498", "query": "quiet acoustic room, no talking during sets", "intent": "descriptive", "seed": "venue:rs_v_260", "source": "llm", "viewer": {"id": "rs_u_1008", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0499", "query": "oklahoma city dj for late night sets", "intent": "descriptive", "seed": "user:rs_u_1957", "source": "llm", "viewer": {"id": "rs_u_1924", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0500", "query": "dreamy vocals over dark techno for a sweaty warehouse dallas", "intent": "descriptive", "seed": "band:rs_b_956", "source": "llm", "viewer": {"id": "rs_u_572", "city": "Dallas"}, "split": "train"}
+{"qid": "q0501", "query": "big family friendly hall with bars for dallas weekends", "intent": "descriptive", "seed": "venue:rs_v_133", "source": "llm", "viewer": {"id": "rs_u_614", "city": "Dallas"}, "split": "train"}
+{"qid": "q0502", "query": "chill fort worth night, two bands, cheap all ages", "intent": "descriptive", "seed": "show:rs_s_6162", "source": "llm", "viewer": {"id": "rs_u_1171", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0503", "query": "austin lighting tech for club and tour gigs", "intent": "descriptive", "seed": "user:rs_u_798", "source": "llm", "viewer": {"id": "rs_u_696", "city": "Austin"}, "split": "train"}
+{"qid": "q0504", "query": "oklahoma city fiddle and whiskey songs about home", "intent": "descriptive", "seed": "band:rs_b_4950", "source": "llm", "viewer": {"id": "rs_u_1961", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0505", "query": "tiny candle lit room for quiet dreamy shows", "intent": "descriptive", "seed": "venue:rs_v_318", "source": "llm", "viewer": {"id": "rs_u_1025", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0506", "query": "laid back acoustic night houston 21 plus", "intent": "descriptive", "seed": "show:rs_s_1375", "source": "llm", "viewer": {"id": "rs_u_274", "city": "Houston"}, "split": "train"}
+{"qid": "q0507", "query": "loud emo and dream pop night el paso 18+", "intent": "descriptive", "seed": "show:rs_s_6848", "source": "llm", "viewer": {"id": "rs_u_1366", "city": "El Paso"}, "split": "train"}
+{"qid": "q0508", "query": "dallas dj who takes song requests at parties", "intent": "descriptive", "seed": "user:rs_u_538", "source": "llm", "viewer": {"id": "rs_u_463", "city": "Dallas"}, "split": "val"}
+{"qid": "q0509", "query": "quiet intimate acoustic set austin all ages free", "intent": "descriptive", "seed": "show:rs_s_3609", "source": "llm", "viewer": {"id": "rs_u_670", "city": "Austin"}, "split": "train"}
+{"qid": "q0510", "query": "small new orleans room with low stage, indie nights", "intent": "descriptive", "seed": "venue:rs_v_451", "source": "llm", "viewer": {"id": "rs_u_1623", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0511", "query": "friendly new orleans punk show good for first timers", "intent": "descriptive", "seed": "show:rs_s_8865", "source": "llm", "viewer": {"id": "rs_u_1804", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0512", "query": "san antonio sad honky tonk with indie pop hooks", "intent": "descriptive", "seed": "band:rs_b_2445", "source": "llm", "viewer": {"id": "rs_u_1011", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0513", "query": "okc dj for clubs, pop ups and private parties", "intent": "descriptive", "seed": "user:rs_u_1940", "source": "llm", "viewer": {"id": "rs_u_1917", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0514", "query": "denton promoter who also spins sweaty dance nights", "intent": "descriptive", "seed": "user:rs_u_1402", "source": "llm", "viewer": {"id": "rs_u_1228", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0515", "query": "slow burning date night show san antonio all ages", "intent": "descriptive", "seed": "show:rs_s_4661", "source": "llm", "viewer": {"id": "rs_u_681", "city": "Austin"}, "split": "test"}
+{"qid": "q0516", "query": "fast loud hardcore band dallas, under two minutes songs", "intent": "descriptive", "seed": "band:rs_b_943", "source": "llm", "viewer": {"id": "rs_u_481", "city": "Dallas"}, "split": "test"}
+{"qid": "q0517", "query": "cramped denton basement with cheap beer and songwriters", "intent": "descriptive", "seed": "venue:rs_v_351", "source": "llm", "viewer": {"id": "rs_u_1487", "city": "Denton"}, "split": "val"}
+{"qid": "q0518", "query": "dallas guitar teacher for total beginners", "intent": "descriptive", "seed": "user:rs_u_344", "source": "llm", "viewer": {"id": "rs_u_1379", "city": "El Paso"}, "split": "train"}
+{"qid": "q0519", "query": "houston folk trio with pedal steel and honest songs", "intent": "descriptive", "seed": "band:rs_b_403", "source": "llm", "viewer": {"id": "rs_u_303", "city": "Houston"}, "split": "test"}
+{"qid": "q0520", "query": "san antonio reggae and ska room with big sound", "intent": "descriptive", "seed": "venue:rs_v_265", "source": "llm", "viewer": {"id": "rs_u_1099", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0521", "query": "cozy dallas backyard venue with string lights, open mics", "intent": "descriptive", "seed": "venue:rs_v_106", "source": "llm", "viewer": {"id": "rs_u_486", "city": "Dallas"}, "split": "train"}
+{"qid": "q0522", "query": "houston old firehouse venue with real load in", "intent": "descriptive", "seed": "venue:rs_v_37", "source": "llm", "viewer": {"id": "rs_u_209", "city": "Houston"}, "split": "test"}
+{"qid": "q0523", "query": "san antonio noise collage act, tape loops and chaos", "intent": "descriptive", "seed": "band:rs_b_2561", "source": "llm", "viewer": {"id": "rs_u_166", "city": "Houston"}, "split": "test"}
+{"qid": "q0524", "query": "dallas concert photographer who captures the mood", "intent": "descriptive", "seed": "user:rs_u_465", "source": "llm", "viewer": {"id": "rs_u_394", "city": "Dallas"}, "split": "train"}
+{"qid": "q0525", "query": "basement venue college station for emo hardcore", "intent": "descriptive", "seed": "venue:rs_v_383", "source": "llm", "viewer": {"id": "rs_u_1544", "city": "College Station"}, "split": "test"}
+{"qid": "q0526", "query": "experienced promoter who books local shows and bands", "intent": "descriptive", "seed": "user:rs_u_1830", "source": "llm", "viewer": {"id": "rs_u_1787", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0527", "query": "hazy psych rock band new orleans jams", "intent": "descriptive", "seed": "band:rs_b_4148", "source": "llm", "viewer": {"id": "rs_u_1785", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0528", "query": "tejano accordion meets reggaeton band dallas", "intent": "descriptive", "seed": "band:rs_b_1068", "source": "llm", "viewer": {"id": "rs_u_61", "city": "Houston"}, "split": "val"}
+{"qid": "q0529", "query": "small loud room for dancing ska cumbia", "intent": "descriptive", "seed": "venue:rs_v_45", "source": "llm", "viewer": {"id": "rs_u_129", "city": "Houston"}, "split": "train"}
+{"qid": "q0530", "query": "long multi-band night of heavy garage and prog", "intent": "descriptive", "seed": "show:rs_s_2935", "source": "llm", "viewer": {"id": "rs_u_494", "city": "Dallas"}, "split": "val"}
+{"qid": "q0531", "query": "heavy death metal with fuzzy stoner grooves", "intent": "descriptive", "seed": "band:rs_b_3001", "source": "llm", "viewer": {"id": "rs_u_1201", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0532", "query": "tiny listening room for quiet folk songwriters", "intent": "descriptive", "seed": "venue:rs_v_322", "source": "llm", "viewer": {"id": "rs_u_474", "city": "Dallas"}, "split": "train"}
+{"qid": "q0533", "query": "dreamy late night indie show dallas", "intent": "descriptive", "seed": "show:rs_s_2336", "source": "llm", "viewer": {"id": "rs_u_903", "city": "Austin"}, "split": "train"}
+{"qid": "q0534", "query": "courtyard bar with murals for cumbia nights", "intent": "descriptive", "seed": "venue:rs_v_340", "source": "llm", "viewer": {"id": "rs_u_640", "city": "Austin"}, "split": "train"}
+{"qid": "q0535", "query": "neighborhood tavern for bluegrass and jam nights austin", "intent": "descriptive", "seed": "venue:rs_v_221", "source": "llm", "viewer": {"id": "rs_u_816", "city": "Austin"}, "split": "train"}
+{"qid": "q0536", "query": "quirky surf-tinged alt rock with prog twists", "intent": "descriptive", "seed": "band:rs_b_1131", "source": "llm", "viewer": {"id": "rs_u_1899", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0537", "query": "houston free jazz quartet with wild improv", "intent": "descriptive", "seed": "band:rs_b_453", "source": "llm", "viewer": {"id": "rs_u_127", "city": "Houston"}, "split": "train"}
+{"qid": "q0538", "query": "san antonio dj who books late night sets", "intent": "descriptive", "seed": "user:rs_u_951", "source": "llm", "viewer": {"id": "rs_u_1673", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0539", "query": "shimmery synth pop with huge hooks", "intent": "descriptive", "seed": "band:rs_b_459", "source": "llm", "viewer": {"id": "rs_u_187", "city": "Houston"}, "split": "train"}
+{"qid": "q0540", "query": "slow porch-sitting americana with pedal steel harmonies", "intent": "descriptive", "seed": "band:rs_b_3830", "source": "llm", "viewer": {"id": "rs_u_821", "city": "Austin"}, "split": "train"}
+{"qid": "q0541", "query": "mirrored ballroom for new wave and 80s nights", "intent": "descriptive", "seed": "venue:rs_v_271", "source": "llm", "viewer": {"id": "rs_u_1050", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0542", "query": "downtown houston room with pro sound for DJs", "intent": "descriptive", "seed": "venue:rs_v_23", "source": "llm", "viewer": {"id": "rs_u_243", "city": "Houston"}, "split": "test"}
+{"qid": "q0543", "query": "gritty post-punk and crust punk fort worth", "intent": "descriptive", "seed": "band:rs_b_2921", "source": "llm", "viewer": {"id": "rs_u_1142", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0544", "query": "upstairs room above a record shop", "intent": "descriptive", "seed": "venue:rs_v_319", "source": "llm", "viewer": {"id": "rs_u_1237", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0545", "query": "tiny dive bar with pool table and garage", "intent": "descriptive", "seed": "venue:rs_v_248", "source": "llm", "viewer": {"id": "rs_u_968", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0546", "query": "mid-sized sticky-floor room with a balcony", "intent": "descriptive", "seed": "venue:rs_v_76", "source": "llm", "viewer": {"id": "rs_u_1949", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0547", "query": "four-band grindcore and deathcore bill fort worth", "intent": "descriptive", "seed": "show:rs_s_6121", "source": "llm", "viewer": {"id": "rs_u_1202", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0548", "query": "cheap 21+ basement show with raw punk austin", "intent": "descriptive", "seed": "show:rs_s_3151", "source": "llm", "viewer": {"id": "rs_u_773", "city": "Austin"}, "split": "train"}
+{"qid": "q0549", "query": "mellow moody all-ages three-band night austin", "intent": "descriptive", "seed": "show:rs_s_3931", "source": "llm", "viewer": {"id": "rs_u_763", "city": "Austin"}, "split": "train"}
+{"qid": "q0550", "query": "dreamy shoegaze show with cold beer houston", "intent": "descriptive", "seed": "show:rs_s_1263", "source": "llm", "viewer": {"id": "rs_u_209", "city": "Houston"}, "split": "train"}
+{"qid": "q0551", "query": "five band night mixing latin rock and electronic", "intent": "descriptive", "seed": "show:rs_s_2638", "source": "llm", "viewer": {"id": "rs_u_716", "city": "Austin"}, "split": "train"}
+{"qid": "q0552", "query": "lo-fi bedroom pop with weird arrangements", "intent": "descriptive", "seed": "band:rs_b_4467", "source": "llm", "viewer": {"id": "rs_u_1658", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0553", "query": "crust punk and honky-tonk bill in austin", "intent": "descriptive", "seed": "show:rs_s_3599", "source": "llm", "viewer": {"id": "rs_u_791", "city": "Austin"}, "split": "test"}
+{"qid": "q0554", "query": "small irish pub for folk sessions san antonio", "intent": "descriptive", "seed": "venue:rs_v_275", "source": "llm", "viewer": {"id": "rs_u_1066", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0555", "query": "tiny dark dive for post-punk nights", "intent": "descriptive", "seed": "venue:rs_v_302", "source": "llm", "viewer": {"id": "rs_u_1179", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0556", "query": "live show photo and video person new orleans", "intent": "descriptive", "seed": "user:rs_u_1740", "source": "llm", "viewer": {"id": "rs_u_1310", "city": "El Paso"}, "split": "train"}
+{"qid": "q0557", "query": "bar with back stage for punk rockabilly", "intent": "descriptive", "seed": "venue:rs_v_38", "source": "llm", "viewer": {"id": "rs_u_29", "city": "Houston"}, "split": "train"}
+{"qid": "q0558", "query": "promoter who pays fair door split", "intent": "descriptive", "seed": "user:rs_u_556", "source": "llm", "viewer": {"id": "rs_u_1910", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0559", "query": "roots band that jams and does sit-ins", "intent": "descriptive", "seed": "band:rs_b_3226", "source": "llm", "viewer": {"id": "rs_u_1858", "city": "Oklahoma City"}, "split": "test"}
+{"qid": "q0560", "query": "austin guitar and bass teacher for beginners", "intent": "descriptive", "seed": "user:rs_u_888", "source": "llm", "viewer": {"id": "rs_u_903", "city": "Austin"}, "split": "train"}
+{"qid": "q0561", "query": "gritty alt rock night that gets sweaty", "intent": "descriptive", "seed": "show:rs_s_6190", "source": "llm", "viewer": {"id": "rs_u_1166", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0562", "query": "funky blues band that gets people dancing", "intent": "descriptive", "seed": "band:rs_b_3526", "source": "llm", "viewer": {"id": "rs_u_1715", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0563", "query": "choir vocals with hardcore punch", "intent": "descriptive", "seed": "band:rs_b_3794", "source": "llm", "viewer": {"id": "rs_u_1560", "city": "College Station"}, "split": "val"}
+{"qid": "q0564", "query": "fort worth booker for sensible lineups", "intent": "descriptive", "seed": "user:rs_u_1245", "source": "llm", "viewer": {"id": "rs_u_1201", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0565", "query": "underground show promoter north texas", "intent": "descriptive", "seed": "user:rs_u_471", "source": "llm", "viewer": {"id": "rs_u_379", "city": "Dallas"}, "split": "train"}
+{"qid": "q0566", "query": "big old ballroom with balcony for swing nights", "intent": "descriptive", "seed": "venue:rs_v_129", "source": "llm", "viewer": {"id": "rs_u_505", "city": "Dallas"}, "split": "train"}
+{"qid": "q0567", "query": "dark industrial folk from a warehouse", "intent": "descriptive", "seed": "band:rs_b_744", "source": "llm", "viewer": {"id": "rs_u_291", "city": "Houston"}, "split": "val"}
+{"qid": "q0568", "query": "sunny surf pop for summer patio", "intent": "descriptive", "seed": "band:rs_b_2336", "source": "llm", "viewer": {"id": "rs_u_1116", "city": "San Antonio"}, "split": "test"}
+{"qid": "q0569", "query": "dingy 100 cap room for psych and surf", "intent": "descriptive", "seed": "venue:rs_v_445", "source": "llm", "viewer": {"id": "rs_u_1613", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0570", "query": "college station post-punk hardcore show", "intent": "descriptive", "seed": "show:rs_s_7723", "source": "llm", "viewer": {"id": "rs_u_1537", "city": "College Station"}, "split": "val"}
+{"qid": "q0571", "query": "oklahoma city music writer doing reviews", "intent": "descriptive", "seed": "user:rs_u_1928", "source": "llm", "viewer": {"id": "rs_u_1912", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0572", "query": "austin dj for house and disco afterparty", "intent": "descriptive", "seed": "user:rs_u_782", "source": "llm", "viewer": {"id": "rs_u_190", "city": "Houston"}, "split": "train"}
+{"qid": "q0573", "query": "long basement bill riot grrrl and stoner metal", "intent": "descriptive", "seed": "show:rs_s_9195", "source": "llm", "viewer": {"id": "rs_u_1246", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0574", "query": "dallas night mixing ska screamo and trap", "intent": "descriptive", "seed": "show:rs_s_2804", "source": "llm", "viewer": {"id": "rs_u_543", "city": "Dallas"}, "split": "train"}
+{"qid": "q0575", "query": "tiny basement room for folk nights san antonio", "intent": "descriptive", "seed": "venue:rs_v_277", "source": "llm", "viewer": {"id": "rs_u_969", "city": "San Antonio"}, "split": "val"}
+{"qid": "q0576", "query": "big old dance hall for cumbia nights", "intent": "descriptive", "seed": "venue:rs_v_257", "source": "llm", "viewer": {"id": "rs_u_1912", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0577", "query": "cramped basement for experimental shows new orleans", "intent": "descriptive", "seed": "venue:rs_v_460", "source": "llm", "viewer": {"id": "rs_u_1788", "city": "New Orleans"}, "split": "test"}
+{"qid": "q0578", "query": "someone to run merch table at gigs", "intent": "descriptive", "seed": "user:rs_u_1429", "source": "llm", "viewer": {"id": "rs_u_471", "city": "Dallas"}, "split": "train"}
+{"qid": "q0579", "query": "quiet seated theater for singer-songwriter shows houston", "intent": "descriptive", "seed": "venue:rs_v_83", "source": "llm", "viewer": {"id": "rs_u_1245", "city": "Fort Worth"}, "split": "val"}
+{"qid": "q0580", "query": "dallas horn-driven soul band for dancing", "intent": "descriptive", "seed": "band:rs_b_1156", "source": "llm", "viewer": {"id": "rs_u_528", "city": "Dallas"}, "split": "train"}
+{"qid": "q0581", "query": "cozy 40-person room for acoustic nights", "intent": "descriptive", "seed": "venue:rs_v_476", "source": "llm", "viewer": {"id": "rs_u_1893", "city": "Oklahoma City"}, "split": "train"}
+{"qid": "q0582", "query": "dallas warehouse venue for post-punk nights", "intent": "descriptive", "seed": "venue:rs_v_89", "source": "llm", "viewer": {"id": "rs_u_438", "city": "Dallas"}, "split": "train"}
+{"qid": "q0583", "query": "fort worth live show photo and video", "intent": "descriptive", "seed": "user:rs_u_1188", "source": "llm", "viewer": {"id": "rs_u_1286", "city": "El Paso"}, "split": "val"}
+{"qid": "q0584", "query": "moody date-night room for neo-soul", "intent": "descriptive", "seed": "venue:rs_v_188", "source": "llm", "viewer": {"id": "rs_u_834", "city": "Austin"}, "split": "test"}
+{"qid": "q0585", "query": "noise and hardcore bill in houston", "intent": "descriptive", "seed": "show:rs_s_1168", "source": "llm", "viewer": {"id": "rs_u_141", "city": "Houston"}, "split": "train"}
+{"qid": "q0586", "query": "night of four bands, dim and loud", "intent": "descriptive", "seed": "show:rs_s_9110", "source": "llm", "viewer": {"id": "rs_u_1787", "city": "New Orleans"}, "split": "train"}
+{"qid": "q0587", "query": "grain warehouse with big sound system denton", "intent": "descriptive", "seed": "venue:rs_v_369", "source": "llm", "viewer": {"id": "rs_u_1185", "city": "Fort Worth"}, "split": "test"}
+{"qid": "q0588", "query": "sweaty basement bar for emo nights", "intent": "descriptive", "seed": "venue:rs_v_246", "source": "llm", "viewer": {"id": "rs_u_981", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0589", "query": "gospel-tinged stoner metal with speed bursts", "intent": "descriptive", "seed": "band:rs_b_2062", "source": "llm", "viewer": {"id": "rs_u_35", "city": "Houston"}, "split": "train"}
+{"qid": "q0590", "query": "raw slow electric blues with classical touches", "intent": "descriptive", "seed": "band:rs_b_974", "source": "llm", "viewer": {"id": "rs_u_568", "city": "Dallas"}, "split": "train"}
+{"qid": "q0591", "query": "dallas dj for dance nights and afterparties", "intent": "descriptive", "seed": "user:rs_u_600", "source": "llm", "viewer": {"id": "rs_u_437", "city": "Dallas"}, "split": "train"}
+{"qid": "q0592", "query": "film photographer for shows in san antonio", "intent": "descriptive", "seed": "user:rs_u_1019", "source": "llm", "viewer": {"id": "rs_u_932", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0593", "query": "seated folk night, quiet sets", "intent": "descriptive", "seed": "show:rs_s_6116", "source": "llm", "viewer": {"id": "rs_u_1249", "city": "Fort Worth"}, "split": "train"}
+{"qid": "q0594", "query": "road manager for weekend tours and merch", "intent": "descriptive", "seed": "user:rs_u_505", "source": "llm", "viewer": {"id": "rs_u_527", "city": "Dallas"}, "split": "train"}
+{"qid": "q0595", "query": "small lounge with funk and hip hop, new orleans", "intent": "descriptive", "seed": "venue:rs_v_429", "source": "llm", "viewer": {"id": "rs_u_1943", "city": "Oklahoma City"}, "split": "val"}
+{"qid": "q0596", "query": "punk and ska bill in new orleans", "intent": "descriptive", "seed": "show:rs_s_9185", "source": "llm", "viewer": {"id": "rs_u_1033", "city": "San Antonio"}, "split": "train"}
+{"qid": "q0597", "query": "converted storefront for folk and alt-country", "intent": "descriptive", "seed": "venue:rs_v_80", "source": "llm", "viewer": {"id": "rs_u_72", "city": "Houston"}, "split": "test"}
+{"qid": "q0598", "query": "stripped-down rap set in san antonio", "intent": "descriptive", "seed": "show:rs_s_4846", "source": "llm", "viewer": {"id": "rs_u_150", "city": "Houston"}, "split": "train"}
+{"qid": "q0599", "query": "four-band rock night, jangly to heavy", "intent": "descriptive", "seed": "show:rs_s_9028", "source": "llm", "viewer": {"id": "rs_u_1736", "city": "New Orleans"}, "split": "test"}

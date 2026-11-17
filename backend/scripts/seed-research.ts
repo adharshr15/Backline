@@ -55,7 +55,7 @@ function exportFiles(plan: ResearchPlan, outDir: string, manifest: object) {
     ...plan.bands.map(b => ({ kind: 'BAND', id: b.id, name: b.name, city: b.city, genres: b.genres, popularity: b.popularity, bio: b.bio })),
     ...plan.venues.map(v => ({ kind: 'VENUE', id: v.id, name: v.name, city: v.city, capacity: v.capacity, bio: v.bio })),
     ...plan.shows.map(s => ({
-      kind: 'SHOW', id: s.id, city: s.city, date: s.date, status: s.status,
+      kind: 'SHOW', id: s.id, city: s.city, date: s.date, status: s.status, createdAt: s.createdAt, createdBy: s.createdBy,
       lineup: s.lineup.map(id => ({ id, name: bandName.get(id) })),
       venue: s.venueId ? { id: s.venueId, name: venueName.get(s.venueId) } : { name: s.venueName }, notes: s.notes,
     })),

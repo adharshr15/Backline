@@ -76,6 +76,24 @@ entity type, query kind words, days until show, price. Models: LightGBM lambdara
 pointwise LightGBM regression, RankSVM. Writes `results/ltr_{test,ablation,importance}.csv`
 and `models/search_lambdamart.txt`.
 
+## Phase 4: personalized Home feed
+
+```
+python -m train.feed                  # temporal split; writes results/feed_test.csv
+python -m train.feed --data DIR --tag noise1   # robustness: another generator export
+```
+Snapshots at `now` - 70/56/42 days (train), 28 (val), 14 (test). For each user with an
+engagement in the next 14 days, candidates come from the shipped Home-feed pools
+(`network`, reproduced from state), ALS on user x profile interactions, genre-content
+similarity, and local/global popularity. LightGBM (binary and lambdarank) on 26 features,
+then the Explore per-owner block cap (`+diversity`). Baselines: chronological (feedMerge),
+local popularity, the Explore heuristic (Python port, parity-tested), ALS alone. Subsets:
+`light` (<= 5 follows) and `cold` (history hidden: scenes only).
+
+For the robustness study, export alternative corpora from `backend/` with
+`npx tsx scripts/seed-research.ts --export-only --now=2026-11-09T18:00:00Z --noise=1.2 --out=../ranking/data-noise12`
+(copy `text_cache.jsonl` there first if you want LLM text), then pass `--data`.
+
 ## Tests
 
 `python -m pytest tests` here; `npm run test:unit` in `backend/` covers the generator.

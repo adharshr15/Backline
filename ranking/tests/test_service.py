@@ -47,7 +47,8 @@ def test_search_returns_typed_ids_paged_and_filtered(client):
     shows = client.post("/search", json={"q": "mohawk ghost", "types": ["show"]}).json()["results"]
     assert [x["id"] for x in shows] == ["s1"]
     assert client.post("/search", json={"q": "mohawk ghost", "city": "Austin"}).json()["results"] == []
-    assert client.post("/search", json={"q": "  "}).json() == {"results": [], "total": 0, "model": "test"}
+    assert client.post("/search", json={"q": "  "}).json() == {"results": [], "total": 0, "counts": {}, "model": "test"}
+    assert client.post("/search", json={"q": "mohawk ghost"}).json()["counts"] == {"band": 1, "show": 1}
 
 
 def test_search_validates_input(client):

@@ -6,7 +6,7 @@ authenticates, authorizes, re-checks visibility and hydrates. Bind it to localho
 
 Endpoints
     GET  /health
-    POST /search  {q, viewer?, types?, city?, state?, limit, offset} -> {results, total, model}
+    POST /search  {q, viewer?, types?, city?, state?, limit, offset} -> {results, total, counts, model}
     POST /feed    {viewer, pool, expand, limit}                      -> {results, model}
     POST /reload  rebuild the feed snapshot at the corpus time (dev)
 """
@@ -65,10 +65,11 @@ def create_app(search: SearchRanker | None, feed: FeedRanker | None, info: dict 
     def do_search(req: SearchRequest):
         if search is None:
             raise HTTPException(503, "search model not loaded")
-        hits, total = search.search(req.q, req.viewer.model_dump() if req.viewer else None,
+        hits, total, counts = search.search(req.q, req.viewer.model_dump() if req.viewer else None,
                                     set(req.types) if req.types else None, req.city, req.state, req.limit,
                                     req.offset)
-        return {"results": [h.__dict__ for h in hits], "total": total, "model": info.get("search_model")}
+        return {"results": [h.__dict__ for h in hits], "total": total, "counts": counts,
+                "model": info.get("search_model")}
 
     @app.post("/feed")
     def do_feed(req: FeedRequest):

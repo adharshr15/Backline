@@ -2,7 +2,8 @@ import { prisma } from "./prisma";
 import { profileSummarySelect, postMediaSelect } from "./prismaSelects";
 import { showInclude, withRepostLists } from "./showInclude";
 import { likedPostIds } from "./postLikes";
-import { mergeFeed, FeedEntry, FeedProfileType } from "./feedMerge";
+import { mergeFeed, applyRanking, FeedEntry, FeedProfileType } from "./feedMerge";
+import { rankFeed, Ranker } from "./ranking";
 import { ExploreCursor } from "./exploreCursor";
 import { AccountType } from "../../generated/prisma/client";
 
@@ -443,6 +444,7 @@ export const buildHomeFeed = async (
   profile: { type: ProfileType; id: string },
   { asOf, offset }: ExploreCursor,
   limit: number,
+  ranker: Ranker = "legacy",
 ) => {
   const followed = await readFollowGraph(profile.type, profile.id);
   const graph = withSelf(followed, profile.type, profile.id);
@@ -469,7 +471,25 @@ export const buildHomeFeed = async (
       at: r.createdAt,
     })),
   );
-  const page = merged.slice(offset, offset + limit);
+
+  // Learned order: the ranking service reorders exactly this pool (it cannot add
+  // to it), the same for every page of an asOf-pinned scroll. Any failure keeps
+  // the newest-first order.
+  let ordered = merged;
+  let used: Ranker = "legacy";
+  if (ranker === "learned" && merged.length) {
+    const ranked = await rankFeed(
+      { type: profile.type, id: profile.id },
+      merged.map(e => `${e.kind.toLowerCase()}:${e.id}`),
+    );
+    if (ranked) {
+      ordered = applyRanking(merged, ranked.map(h => `${h.type}:${h.id}`));
+      used = "learned";
+    }
+  } else if (ranker === "learned") {
+    used = "learned";
+  }
+  const page = ordered.slice(offset, offset + limit);
 
   const postIds = page.filter(e => e.kind === "POST").map(e => e.id);
   const showEntries = page.filter((e): e is ShowEntry => e.kind === "SHOW");
@@ -511,5 +531,5 @@ export const buildHomeFeed = async (
     }];
   });
 
-  return { items, nextOffset: offset + page.length, total: merged.length };
+  return { items, nextOffset: offset + page.length, total: merged.length, ranker: used };
 };

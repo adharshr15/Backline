@@ -1,4 +1,5 @@
 import { MAX_RANKED } from "./postRanking";
+import { Ranker, RANKERS } from "./ranking";
 
 /**
  * Opaque cursor for GET /explore/posts.
@@ -10,14 +11,20 @@ import { MAX_RANKED } from "./postRanking";
  * It is caller-supplied, so it is validated as strictly as any other input.
  */
 
-export type ExploreCursor = { asOf: Date; offset: number };
+export type ExploreCursor = {
+  asOf: Date;
+  offset: number;
+  /** The Home feed pins its ranker too, so a scroll never switches order mid-way. */
+  ranker?: Ranker;
+};
 
 const MAX_CURSOR_LENGTH = 200;
 /** Tolerate a little clock drift between app servers. */
 const CLOCK_SKEW_MS = 60_000;
 
-export const encodeCursor = ({ asOf, offset }: ExploreCursor): string =>
-  Buffer.from(JSON.stringify({ a: asOf.toISOString(), o: offset })).toString("base64url");
+export const encodeCursor = ({ asOf, offset, ranker }: ExploreCursor): string =>
+  Buffer.from(JSON.stringify({ a: asOf.toISOString(), o: offset, ...(ranker ? { r: ranker } : {}) }))
+    .toString("base64url");
 
 /**
  * The decoded cursor, or null for anything malformed or out of range.
@@ -40,7 +47,7 @@ export const decodeCursor = (
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
 
-  const { a, o } = parsed as Record<string, unknown>;
+  const { a, o, r } = parsed as Record<string, unknown>;
   if (typeof a !== "string" || typeof o !== "number") return null;
   if (!Number.isInteger(o) || o < 0 || o > maxOffset) return null;
 
@@ -48,5 +55,7 @@ export const decodeCursor = (
   if (Number.isNaN(asOf.getTime())) return null;
   if (asOf.getTime() > now.getTime() + CLOCK_SKEW_MS) return null;
 
-  return { asOf, offset: o };
+  if (r !== undefined && !(typeof r === "string" && (RANKERS as readonly string[]).includes(r))) return null;
+
+  return { asOf, offset: o, ...(r ? { ranker: r as Ranker } : {}) };
 };

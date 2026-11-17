@@ -71,3 +71,27 @@ export const mergeFeed = (
 
   return [...entries.values()].sort(newestFirst);
 };
+
+/**
+ * Reorder merged entries by a ranker's keys ("post:<id>" / "show:<id>").
+ * Ranked entries come first in ranked order; entries the ranker left out keep
+ * their merged order after them; keys that match no entry are ignored. So the
+ * result is always a permutation of `entries` -- a ranker can reorder the feed,
+ * never add to it or shrink it.
+ */
+export const applyRanking = (entries: FeedEntry[], rankedKeys: string[]): FeedEntry[] => {
+  const byKey = new Map(entries.map(e => [`${e.kind.toLowerCase()}:${e.id}`, e]));
+  const out: FeedEntry[] = [];
+  const placed = new Set<string>();
+  for (const k of rankedKeys) {
+    const e = byKey.get(k);
+    if (e && !placed.has(k)) {
+      placed.add(k);
+      out.push(e);
+    }
+  }
+  for (const e of entries) {
+    if (!placed.has(`${e.kind.toLowerCase()}:${e.id}`)) out.push(e);
+  }
+  return out;
+};

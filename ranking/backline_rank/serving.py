@@ -50,10 +50,10 @@ class SearchRanker:
         return v
 
     def search(self, q: str, viewer: dict | None = None, types: set[str] | None = None, city: str | None = None,
-               state: str | None = None, limit: int = 20, offset: int = 0) -> tuple[list[Hit], int]:
+               state: str | None = None, limit: int = 20, offset: int = 0) -> tuple[list[Hit], int, dict[str, int]]:
         q = (q or "").strip()
         if not q:
-            return [], 0
+            return [], 0, {}
         cands = [c.doc for c in first_stage(q, self.systems.bm25f, self.systems.trigram, self.systems.embed,
                                             types=types)]
         docs: list[SearchDoc] = self.systems.docs
@@ -62,12 +62,15 @@ class SearchRanker:
         if state:
             cands = [i for i in cands if (docs[i].state or "").lower() == state.lower()]
         if not cands:
-            return [], 0
+            return [], 0, {}
         X = self.featurizer.featurize(q, self.viewer_context(viewer, city), cands)[:, self.cols]
         scores = self.model.predict(X)
         order = sorted(range(len(cands)), key=lambda i: (-scores[i], docs[cands[i]].key))
         page = order[offset:offset + limit]
-        return [Hit(docs[cands[i]].type, docs[cands[i]].id, float(scores[i])) for i in page], len(order)
+        counts: dict[str, int] = {}
+        for i in cands:
+            counts[docs[i].type] = counts.get(docs[i].type, 0) + 1
+        return [Hit(docs[cands[i]].type, docs[cands[i]].id, float(scores[i])) for i in page], len(order), counts
 
 
 class FeedRanker:

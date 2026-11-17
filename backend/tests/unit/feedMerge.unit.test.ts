@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mergeFeed, FeedEntry } from "../../src/lib/feedMerge";
+import { mergeFeed, applyRanking, FeedEntry } from "../../src/lib/feedMerge";
 
 const at = (minute: number) => new Date(Date.UTC(2026, 8, 12, 12, minute));
 const keysOf = (entries: FeedEntry[]) => entries.map(e => e.key);
@@ -63,5 +63,27 @@ describe("mergeFeed", () => {
   it("collapses a duplicated post", () => {
     const out = mergeFeed([{ id: "p", at: at(1) }, { id: "p", at: at(1) }], [], []);
     expect(keysOf(out)).toEqual(["POST:p"]);
+  });
+});
+
+describe("applyRanking", () => {
+  const at = new Date("2026-11-01T00:00:00Z");
+  const entries: FeedEntry[] = [
+    { kind: "POST", key: "POST:a", id: "a", at },
+    { kind: "SHOW", key: "SHOW:b", id: "b", at, reposters: [] },
+    { kind: "POST", key: "POST:c", id: "c", at },
+  ];
+
+  it("orders by the ranked keys", () => {
+    expect(applyRanking(entries, ["post:c", "show:b", "post:a"]).map(e => e.key)).toEqual(["POST:c", "SHOW:b", "POST:a"]);
+  });
+
+  it("keeps unranked entries after, in merged order, and ignores unknown or repeated keys", () => {
+    const out = applyRanking(entries, ["post:zzz", "post:c", "post:c", "show:a"]);
+    expect(out.map(e => e.key)).toEqual(["POST:c", "POST:a", "SHOW:b"]);
+  });
+
+  it("is always a permutation of the input", () => {
+    expect(applyRanking(entries, []).map(e => e.key)).toEqual(entries.map(e => e.key));
   });
 });

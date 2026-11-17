@@ -6,8 +6,15 @@ import { Response } from 'express';
 import { Craft } from '../../generated/prisma/enums';
 import { stateSpellings } from '../lib/scenes';
 import { clampLimit, parsePage, parseCsv, parseBool, parseText } from '../lib/query';
+import {
+  defaultRanker,
+  parseRanker,
+  rankSearch,
+  Ranker,
+  SearchRankType,
+} from '../lib/ranking';
 
-const SEARCH_TYPES = ['user', 'band', 'venue', 'show', 'scene'] as const;
+const SEARCH_TYPES = ['user', 'band', 'venue', 'show', 'scene', 'listing'] as const;
 type SearchType = (typeof SEARCH_TYPES)[number];
 
 const MAX_LIMIT = 50;
@@ -25,6 +32,7 @@ const TYPE_PRIORITY: Record<SearchType, number> = {
   user: 2,
   show: 3,
   scene: 4,
+  listing: 5,
 };
 
 type Result = {
@@ -40,6 +48,8 @@ type Result = {
   date?: Date;
   genres?: { slug: string; name: string }[];
   crafts?: { craft: string; forHire: boolean }[];
+  price?: number | null;
+  kind?: string;
   score: number;
 };
 
@@ -75,30 +85,287 @@ const craftLabel = (craft: string) =>
 const placeLabel = (city?: string | null, state?: string | null) =>
   city && state ? `${city}, ${state}` : city || state || '';
 
+// SELECTS -- one per type, shared by the heuristic and learned paths so both
+// return exactly the same fields.
+
+const userSelect = {
+  id: true,
+  name: true,
+  username: true,
+  city: true,
+  state: true,
+  profileImageUrl: true,
+  accountType: true,
+  crafts: { select: { craft: true, forHire: true }, orderBy: { position: 'asc' as const } },
+} as const;
+
+const bandSelect = {
+  id: true,
+  name: true,
+  city: true,
+  state: true,
+  profileImageUrl: true,
+  accountType: true,
+  genres: {
+    select: { genre: { select: { slug: true, name: true } } },
+    orderBy: { position: 'asc' as const },
+  },
+} as const;
+
+const venueSelect = {
+  id: true,
+  name: true,
+  city: true,
+  state: true,
+  profileImageUrl: true,
+  accountType: true,
+} as const;
+
+const showSelect = {
+  id: true,
+  date: true,
+  city: true,
+  state: true,
+  posterUrl: true,
+  venueName: true,
+  venue: { select: { name: true } },
+} as const;
+
+const sceneSelect = { id: true, slug: true, name: true, city: true, state: true, imageUrl: true } as const;
+
+const listingSelect = {
+  id: true,
+  title: true,
+  kind: true,
+  price: true,
+  category: true,
+  coverUrl: true,
+  city: true,
+  state: true,
+} as const;
+
+// Visibility: exactly what each type's own list endpoint would show.
+const visibleShow = () => ({ deletedAt: null, date: { gte: new Date() } });
+const visibleListing = { deletedAt: null, status: 'ACTIVE' as const };
+
+type Rows = {
+  user: { id: string; name: string; username: string; city: string | null; state: string | null; profileImageUrl: string | null; accountType: unknown; crafts: { craft: string; forHire: boolean }[] };
+  band: { id: string; name: string; city: string | null; state: string | null; profileImageUrl: string | null; accountType: unknown; genres: { genre: { slug: string; name: string } }[] };
+  venue: { id: string; name: string; city: string | null; state: string | null; profileImageUrl: string | null; accountType: unknown };
+  show: { id: string; date: Date; city: string | null; state: string | null; posterUrl: string | null; venueName: string | null; venue: { name: string } | null };
+  scene: { id: string; slug: string; name: string; city: string | null; state: string | null; imageUrl: string | null };
+  listing: { id: string; title: string; kind: string; price: number | null; category: string | null; coverUrl: string | null; city: string; state: string | null };
+};
+
+/** Turns a row into a Result. `rank` is the heuristic score unless a ranker supplies one. */
+type Scorer = (name: string, city?: string | null, state?: string | null, hasImage?: boolean) => number;
+
+const toResult = {
+  user: (u: Rows['user'], rank: Scorer): Result => ({
+    id: u.id,
+    type: 'USER',
+    accountType: u.accountType as string,
+    name: u.name,
+    subtitle: u.crafts.length
+      ? `${craftLabel(u.crafts[0].craft)}${u.crafts.some(c => c.forHire) ? ' · For hire' : ''}`
+      : `@${u.username}`,
+    profileImageUrl: u.profileImageUrl,
+    city: u.city,
+    state: u.state,
+    crafts: u.crafts,
+    score: rank(u.name, u.city, u.state, !!u.profileImageUrl),
+  }),
+  band: (b: Rows['band'], rank: Scorer): Result => {
+    const genres = b.genres.map(g => g.genre);
+    const genreLabel = genres[0]?.name ?? 'Band';
+    const place = placeLabel(b.city, b.state);
+    return {
+      id: b.id,
+      type: 'BAND',
+      accountType: b.accountType as string,
+      name: b.name,
+      subtitle: place ? `${genreLabel} · ${place}` : genreLabel,
+      profileImageUrl: b.profileImageUrl,
+      city: b.city,
+      state: b.state,
+      genres,
+      score: rank(b.name, b.city, b.state, !!b.profileImageUrl),
+    };
+  },
+  venue: (v: Rows['venue'], rank: Scorer): Result => ({
+    id: v.id,
+    type: 'VENUE',
+    accountType: v.accountType as string,
+    name: v.name,
+    subtitle: placeLabel(v.city, v.state) || 'Venue',
+    profileImageUrl: v.profileImageUrl,
+    city: v.city,
+    state: v.state,
+    score: rank(v.name, v.city, v.state, !!v.profileImageUrl),
+  }),
+  show: (s: Rows['show'], rank: Scorer): Result => {
+    const name = s.venue?.name ?? s.venueName ?? s.city ?? 'Show';
+    const when = s.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return {
+      id: s.id,
+      type: 'SHOW',
+      accountType: null,
+      name,
+      subtitle: `${when} · ${placeLabel(s.city, s.state)}`,
+      profileImageUrl: s.posterUrl,
+      city: s.city,
+      state: s.state,
+      date: s.date,
+      score: rank(name, s.city, s.state, !!s.posterUrl),
+    };
+  },
+  scene: (s: Rows['scene'], rank: Scorer): Result => ({
+    id: s.id,
+    type: 'SCENE',
+    accountType: null,
+    name: s.name,
+    subtitle: placeLabel(s.city, s.state),
+    profileImageUrl: s.imageUrl,
+    city: s.city,
+    state: s.state,
+    slug: s.slug,
+    score: rank(s.name, s.city, s.state, !!s.imageUrl),
+  }),
+  listing: (l: Rows['listing'], rank: Scorer): Result => {
+    const what = l.kind === 'RENT' ? 'For rent' : l.kind === 'SALE' ? 'For sale' : 'Listing';
+    const parts = [what, l.price != null ? `$${l.price}` : null, placeLabel(l.city, l.state) || null];
+    return {
+      id: l.id,
+      type: 'LISTING',
+      accountType: null,
+      name: l.title,
+      subtitle: parts.filter(Boolean).join(' · '),
+      profileImageUrl: l.coverUrl,
+      city: l.city,
+      state: l.state,
+      price: l.price,
+      kind: l.kind,
+      score: rank(l.title, l.city, l.state, !!l.coverUrl),
+    };
+  },
+};
+
+const emptyCounts = () => ({ user: 0, band: 0, venue: 0, show: 0, scene: 0, listing: 0 });
+
+/**
+ * The learned path: the ranking service orders ids, this re-applies visibility
+ * and hydrates. Returns null when the service is unavailable, so the caller
+ * falls back to the heuristic.
+ */
+const learnedSearch = async (opts: {
+  userId: string;
+  q: string;
+  types: SearchType[];
+  city?: string;
+  state?: string;
+  locationWhere: any;
+  page: number;
+  limit: number;
+}) => {
+  const { userId, q, types, city, state, locationWhere, page, limit } = opts;
+  const rankTypes = types.filter((t): t is SearchRankType => t !== 'scene');
+  const offset = (page - 1) * limit;
+
+  const ranked = rankTypes.length
+    ? await rankSearch({ q, viewer: { type: 'user', id: userId }, types: rankTypes, city, state, limit, offset })
+    : { hits: [], total: 0, counts: {} };
+  if (!ranked) return null;
+
+  const idsOf = (t: SearchRankType) => ranked.hits.filter(h => h.type === t).map(h => h.id);
+  const byType = <T extends { id: string }>(rows: T[]) => new Map(rows.map(r => [r.id, r]));
+  const some = <T>(ids: string[], load: () => Promise<T[]>) => (ids.length ? load() : Promise.resolve([] as T[]));
+
+  // Scenes are not in the learned index (there are a handful per state): a
+  // scene whose name starts with the query leads page 1, as a destination.
+  const wantsScenes = types.includes('scene') && page === 1;
+
+  const [users, bands, venues, shows, listings, scenes] = await Promise.all([
+    some(idsOf('user'), () => prisma.user.findMany({ where: { id: { in: idsOf('user') }, deletedAt: null, ...locationWhere }, select: userSelect })),
+    some(idsOf('band'), () => prisma.band.findMany({ where: { id: { in: idsOf('band') }, deletedAt: null, ...locationWhere }, select: bandSelect })),
+    some(idsOf('venue'), () => prisma.venue.findMany({ where: { id: { in: idsOf('venue') }, deletedAt: null, ...locationWhere }, select: venueSelect })),
+    some(idsOf('show'), () => prisma.show.findMany({ where: { id: { in: idsOf('show') }, ...visibleShow(), ...locationWhere }, select: showSelect })),
+    some(idsOf('listing'), () => prisma.listing.findMany({ where: { id: { in: idsOf('listing') }, ...visibleListing, ...locationWhere }, select: listingSelect })),
+    wantsScenes
+      ? prisma.scene.findMany({
+          where: {
+            deletedAt: null,
+            name: { startsWith: q, mode: 'insensitive' },
+            ...(state ? { state: { in: stateSpellings(state), mode: 'insensitive' } } : {}),
+          },
+          select: sceneSelect,
+          orderBy: { name: 'asc' },
+          take: 3,
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const found = {
+    user: byType(users as Rows['user'][]),
+    band: byType(bands as Rows['band'][]),
+    venue: byType(venues as Rows['venue'][]),
+    show: byType(shows as Rows['show'][]),
+    listing: byType(listings as Rows['listing'][]),
+  };
+
+  const results: Result[] = scenes.map(s => toResult.scene(s as Rows['scene'], () => Number.MAX_SAFE_INTEGER));
+  for (const hit of ranked.hits) {
+    const row = found[hit.type].get(hit.id);
+    if (!row) continue; // deleted, past, closed, out of the filter, or unknown: never shown
+    const rank: Scorer = () => hit.score ?? 0;
+    results.push((toResult[hit.type] as (r: typeof row, s: Scorer) => Result)(row, rank));
+  }
+
+  return {
+    results,
+    counts: { ...emptyCounts(), ...ranked.counts, scene: scenes.length },
+    page,
+    limit,
+    hasMore: ranked.total > offset + limit,
+  };
+};
+
 /**
  * GET /search
  *
- * Authenticated. One query across users, bands, venues, shows and scenes.
+ * Authenticated. One query across users, bands, venues, shows, scenes and gear
+ * listings.
  *
  *   ?q=          required; anything shorter than 1 char returns an empty envelope
- *   ?type=       csv subset of user,band,venue,show,scene
+ *   ?type=       csv subset of user,band,venue,show,scene,listing
  *   ?city= &state=
  *   ?genre=      csv of slugs, display names or aliases
  *   ?craft=      csv of Craft values      ?forHire=
  *   ?sceneSlug=
  *   ?page=       1..5      ?limit=  1..50
+ *   ?ranker=     learned | legacy. Defaults to learned when RANKING_URL is set.
+ *                Learned falls back to legacy when the service is unavailable or
+ *                a filter it was not trained on (genre, craft, forHire, sceneSlug)
+ *                is present; `ranker` in the response says which one answered.
  *
  * Returns an envelope rather than a bare array, so per-type counts and pagination
  * have somewhere to live.
  */
 export const search = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
     const q = parseText(req.query.q, 64);
     const page = parsePage(req.query.page);
     const limit = clampLimit(req.query.limit, 20, MAX_LIMIT);
 
     if (page > MAX_PAGE) {
       return res.status(400).json({ error: 'Page too deep' });
+    }
+
+    const requestedRanker = parseRanker(req.query.ranker);
+    if (requestedRanker === null) {
+      return res.status(400).json({ error: 'ranker must be learned or legacy' });
     }
 
     const typeTokens = parseCsv(req.query.type, SEARCH_TYPES.length);
@@ -121,10 +388,11 @@ export const search = async (req: AuthRequest, res: Response) => {
 
     const emptyEnvelope = {
       results: [],
-      counts: { user: 0, band: 0, venue: 0, show: 0, scene: 0 },
+      counts: emptyCounts(),
       page,
       limit,
       hasMore: false,
+      ranker: 'legacy' as Ranker,
     };
 
     if (!q) return res.json(emptyEnvelope);
@@ -133,6 +401,23 @@ export const search = async (req: AuthRequest, res: Response) => {
     const state = parseText(req.query.state);
     const sceneSlug = parseText(req.query.sceneSlug);
     const genreTokens = parseCsv(req.query.genre, 5);
+
+    const contains = { contains: q, mode: 'insensitive' as const };
+    const locationWhere: any = {};
+    if (city) locationWhere.city = { equals: city, mode: 'insensitive' };
+    if (state) locationWhere.state = { in: stateSpellings(state), mode: 'insensitive' };
+
+    // Search is re-issued on every keystroke; a short private cache absorbs the
+    // duplicate requests a debounce does not.
+    res.set('Cache-Control', 'private, max-age=15');
+
+    const ranker = requestedRanker ?? defaultRanker();
+    const trainedFilters =
+      !genreTokens.length && !crafts.length && forHire === undefined && !sceneSlug;
+    if (ranker === 'learned' && trainedFilters) {
+      const learned = await learnedSearch({ userId, q, types, city, state, locationWhere, page, limit });
+      if (learned) return res.json({ ...learned, ranker: 'learned' as Ranker });
+    }
 
     // Resolve the scoping filters first: either can make the whole query empty.
     let sceneId: string | undefined;
@@ -163,13 +448,8 @@ export const search = async (req: AuthRequest, res: Response) => {
       genreIds = genres.map(g => g.id);
     }
 
-    const contains = { contains: q, mode: 'insensitive' as const };
-    const locationWhere: any = {};
-    if (city) locationWhere.city = { equals: city, mode: 'insensitive' };
-    if (state) locationWhere.state = { in: stateSpellings(state), mode: 'insensitive' };
-
     // Over-fetch to the end of the requested window so the in-memory merge has
-    // enough of every type to slice a correct page. Bounded: 5 types x 110 rows.
+    // enough of every type to slice a correct page. Bounded: 6 types x 260 rows.
     const fetch = page * limit + 10;
 
     const wants = (t: SearchType) => types.includes(t);
@@ -183,12 +463,15 @@ export const search = async (req: AuthRequest, res: Response) => {
     const includeShows = wants('show') && crafts.length === 0 && forHire === undefined;
     const includeScenes =
       wants('scene') && !genreIds && crafts.length === 0 && forHire === undefined && !sceneId;
+    // Listings carry no scene, genre or craft.
+    const includeListings =
+      wants('listing') && !genreIds && crafts.length === 0 && forHire === undefined && !sceneId;
 
     const craftFilter: any = {};
     if (crafts.length) craftFilter.craft = { in: crafts };
     if (forHire !== undefined) craftFilter.forHire = forHire;
 
-    const [users, bands, venues, shows, scenes] = await Promise.all([
+    const [users, bands, venues, shows, scenes, listings] = await Promise.all([
       includeUsers
         ? prisma.user.findMany({
             where: {
@@ -199,16 +482,7 @@ export const search = async (req: AuthRequest, res: Response) => {
               ...(Object.keys(craftFilter).length ? { crafts: { some: craftFilter } } : {}),
             },
             // select, never include: include on a User returns the password hash.
-            select: {
-              id: true,
-              name: true,
-              username: true,
-              city: true,
-              state: true,
-              profileImageUrl: true,
-              accountType: true,
-              crafts: { select: { craft: true, forHire: true }, orderBy: { position: 'asc' } },
-            },
+            select: userSelect,
             take: fetch,
           })
         : [],
@@ -222,18 +496,7 @@ export const search = async (req: AuthRequest, res: Response) => {
               ...(sceneId ? { sceneId } : {}),
               ...(genreIds ? { genres: { some: { genreId: { in: genreIds } } } } : {}),
             },
-            select: {
-              id: true,
-              name: true,
-              city: true,
-              state: true,
-              profileImageUrl: true,
-              accountType: true,
-              genres: {
-                select: { genre: { select: { slug: true, name: true } } },
-                orderBy: { position: 'asc' },
-              },
-            },
+            select: bandSelect,
             take: fetch,
           })
         : [],
@@ -246,14 +509,7 @@ export const search = async (req: AuthRequest, res: Response) => {
               ...locationWhere,
               ...(sceneId ? { sceneId } : {}),
             },
-            select: {
-              id: true,
-              name: true,
-              city: true,
-              state: true,
-              profileImageUrl: true,
-              accountType: true,
-            },
+            select: venueSelect,
             take: fetch,
           })
         : [],
@@ -261,8 +517,7 @@ export const search = async (req: AuthRequest, res: Response) => {
       includeShows
         ? prisma.show.findMany({
             where: {
-              deletedAt: null,
-              date: { gte: new Date() },
+              ...visibleShow(),
               ...locationWhere,
               ...(sceneId ? { sceneId } : {}),
               ...(genreIds
@@ -274,15 +529,7 @@ export const search = async (req: AuthRequest, res: Response) => {
                 { bands: { some: { band: { name: contains } } } },
               ],
             },
-            select: {
-              id: true,
-              date: true,
-              city: true,
-              state: true,
-              posterUrl: true,
-              venueName: true,
-              venue: { select: { name: true } },
-            },
+            select: showSelect,
             orderBy: { date: 'asc' },
             take: fetch,
           })
@@ -295,14 +542,20 @@ export const search = async (req: AuthRequest, res: Response) => {
               OR: [{ name: contains }, { city: contains }],
               ...(state ? { state: { in: stateSpellings(state), mode: 'insensitive' } } : {}),
             },
-            select: {
-              id: true,
-              slug: true,
-              name: true,
-              city: true,
-              state: true,
-              imageUrl: true,
+            select: sceneSelect,
+            take: fetch,
+          })
+        : [],
+
+      includeListings
+        ? prisma.listing.findMany({
+            where: {
+              ...visibleListing,
+              OR: [{ title: contains }, { description: contains }],
+              ...locationWhere,
             },
+            select: listingSelect,
+            orderBy: { createdAt: 'desc' },
             take: fetch,
           })
         : [],
@@ -310,86 +563,16 @@ export const search = async (req: AuthRequest, res: Response) => {
 
     const sameCity = (c?: string | null) => !!city && c?.toLowerCase() === city.toLowerCase();
     const sameState = (s?: string | null) => !!state && s?.toLowerCase() === state.toLowerCase();
+    const heuristic: Scorer = (name, c, s, hasImage = false) =>
+      score(name, q, sameCity(c), sameState(s), hasImage);
 
     const results: Result[] = [
-      ...users.map(u => ({
-        id: u.id,
-        type: 'USER' as const,
-        accountType: u.accountType as string,
-        name: u.name,
-        subtitle: u.crafts.length
-          ? `${craftLabel(u.crafts[0].craft)}${u.crafts.some(c => c.forHire) ? ' · For hire' : ''}`
-          : `@${u.username}`,
-        profileImageUrl: u.profileImageUrl,
-        city: u.city,
-        state: u.state,
-        crafts: u.crafts,
-        score: score(u.name, q, sameCity(u.city), sameState(u.state), !!u.profileImageUrl),
-      })),
-
-      ...bands.map(b => {
-        const genres = b.genres.map(g => g.genre);
-        const genreLabel = genres[0]?.name ?? 'Band';
-        const place = placeLabel(b.city, b.state);
-        return {
-          id: b.id,
-          type: 'BAND' as const,
-          accountType: b.accountType as string,
-          name: b.name,
-          subtitle: place ? `${genreLabel} · ${place}` : genreLabel,
-          profileImageUrl: b.profileImageUrl,
-          city: b.city,
-          state: b.state,
-          genres,
-          score: score(b.name, q, sameCity(b.city), sameState(b.state), !!b.profileImageUrl),
-        };
-      }),
-
-      ...venues.map(v => ({
-        id: v.id,
-        type: 'VENUE' as const,
-        accountType: v.accountType as string,
-        name: v.name,
-        subtitle: placeLabel(v.city, v.state) || 'Venue',
-        profileImageUrl: v.profileImageUrl,
-        city: v.city,
-        state: v.state,
-        score: score(v.name, q, sameCity(v.city), sameState(v.state), !!v.profileImageUrl),
-      })),
-
-      ...shows.map(s => {
-        const name = s.venue?.name ?? s.venueName ?? s.city;
-        const when = s.date.toLocaleDateString('en-US', {
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-        });
-        return {
-          id: s.id,
-          type: 'SHOW' as const,
-          accountType: null,
-          name,
-          subtitle: `${when} · ${placeLabel(s.city, s.state)}`,
-          profileImageUrl: s.posterUrl,
-          city: s.city,
-          state: s.state,
-          date: s.date,
-          score: score(name, q, sameCity(s.city), sameState(s.state), !!s.posterUrl),
-        };
-      }),
-
-      ...scenes.map(s => ({
-        id: s.id,
-        type: 'SCENE' as const,
-        accountType: null,
-        name: s.name,
-        subtitle: placeLabel(s.city, s.state),
-        profileImageUrl: s.imageUrl,
-        city: s.city,
-        state: s.state,
-        slug: s.slug,
-        score: score(s.name, q, sameCity(s.city), sameState(s.state), !!s.imageUrl),
-      })),
+      ...users.map(u => toResult.user(u as Rows['user'], heuristic)),
+      ...bands.map(b => toResult.band(b as Rows['band'], heuristic)),
+      ...venues.map(v => toResult.venue(v as Rows['venue'], heuristic)),
+      ...shows.map(s => toResult.show(s as Rows['show'], heuristic)),
+      ...scenes.map(s => toResult.scene(s as Rows['scene'], heuristic)),
+      ...listings.map(l => toResult.listing(l as Rows['listing'], heuristic)),
     ];
 
     results.sort(
@@ -403,10 +586,6 @@ export const search = async (req: AuthRequest, res: Response) => {
     const start = (page - 1) * limit;
     const window = results.slice(start, start + limit);
 
-    // Search is re-issued on every keystroke; a short private cache absorbs the
-    // duplicate requests a debounce does not.
-    res.set('Cache-Control', 'private, max-age=15');
-
     res.json({
       results: window,
       counts: {
@@ -415,10 +594,12 @@ export const search = async (req: AuthRequest, res: Response) => {
         venue: venues.length,
         show: shows.length,
         scene: scenes.length,
+        listing: listings.length,
       },
       page,
       limit,
       hasMore: results.length > start + limit,
+      ranker: 'legacy' as Ranker,
     });
   } catch (error: any) {
     fail(res, error, 'search');

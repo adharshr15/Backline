@@ -117,3 +117,14 @@ when the service is down or slow. Bind it to localhost.
 ## Tests
 
 `python -m pytest tests` here; `npm run test:unit` in `backend/` covers the generator.
+
+## Phase 6: latency and report
+
+```
+python -m bench.latency     # needs the research backend (:3000, RANKING_URL set) and the service (:8700)
+python -m eval.report       # results/report/tables.md + fig_*.png from results/*.csv
+```
+`bench.latency` logs in as 8 research users (seed password `password`), sends every
+test-split query to `/search` and each user's first `/feed` page once per ranker
+(alternating, paced under the rate limits), and times the service's `/search` directly.
+Writes `results/latency.csv`; the target is learned p95 < 200 ms.

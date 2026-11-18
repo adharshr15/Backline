@@ -12,3 +12,4 @@ psycopg[binary]
 fastapi
 uvicorn
 pytest
+matplotlib

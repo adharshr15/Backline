@@ -18,3 +18,5 @@ results/*
 !results/*.csv
 data-variants/
 !results/run_*.json
+!results/latency.csv
+!results/report/

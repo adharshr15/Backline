@@ -2,6 +2,7 @@ import request from "supertest"
 import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import { app } from "../src/app"
 import { prisma } from "../src/lib/prisma"
+import { resetDatabase } from "./helpers"
 
 let user1Id: string
 let user1Token: string
@@ -19,19 +20,7 @@ let tourId: string
 let tourInviteId: string
 
 beforeAll(async () => {
-  await prisma.$transaction([
-    prisma.tourInvite.deleteMany(),
-    prisma.showInvite.deleteMany(),
-    prisma.showBand.deleteMany(),
-    prisma.show.deleteMany(),
-    prisma.venueRepresentative.deleteMany(),
-    prisma.venue.deleteMany(),
-    prisma.bandMember.deleteMany(),
-    prisma.bandTour.deleteMany(),
-    prisma.band.deleteMany(),
-    prisma.tour.deleteMany(),
-    prisma.user.deleteMany()
-  ])
+  await resetDatabase();
 
   const user1Res = await request(app)
     .post('/auth/register')
@@ -143,19 +132,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
 
-  await prisma.$transaction([
-    prisma.tourInvite.deleteMany(),
-    prisma.showInvite.deleteMany(),
-    prisma.showBand.deleteMany(),
-    prisma.show.deleteMany(),
-    prisma.venueRepresentative.deleteMany(),
-    prisma.venue.deleteMany(),
-    prisma.bandMember.deleteMany(),
-    prisma.bandTour.deleteMany(),
-    prisma.band.deleteMany(),
-    prisma.tour.deleteMany(),
-    prisma.user.deleteMany()
-  ])
+  await resetDatabase();
 
   await prisma.$disconnect()
 })

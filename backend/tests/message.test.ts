@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import request from "supertest"
 import { app } from "../src/app"
 import { prisma } from "../src/lib/prisma"
+import { resetDatabase } from "./helpers"
 import { ParticipantType } from "../generated/prisma/enums"
 
 let userId1: string
@@ -12,18 +13,7 @@ let conversationId1: string
 let testMessageId: string
 
 beforeAll(async () => {
-  await prisma.$transaction([
-    prisma.message.deleteMany(),
-    prisma.conversationParticipant.deleteMany(),
-    prisma.conversation.deleteMany(),
-    prisma.user.deleteMany(),
-    prisma.showBand.deleteMany(),
-    prisma.bandTour.deleteMany(),
-    prisma.show.deleteMany(),
-    prisma.tour.deleteMany(),
-    prisma.bandMember.deleteMany(),
-    prisma.band.deleteMany(),
-  ]);
+  await resetDatabase();
 
   // Create test users
   const creatorRes = await request(app)
@@ -83,18 +73,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  await prisma.$transaction([
-    prisma.message.deleteMany(),
-    prisma.conversationParticipant.deleteMany(),
-    prisma.conversation.deleteMany(),
-    prisma.user.deleteMany(),
-    prisma.showBand.deleteMany(),
-    prisma.bandTour.deleteMany(),
-    prisma.show.deleteMany(),
-    prisma.tour.deleteMany(),
-    prisma.bandMember.deleteMany(),
-    prisma.band.deleteMany(),
-  ]);
+  await resetDatabase();
 
   await prisma.$disconnect();
 })

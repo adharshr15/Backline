@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import request from "supertest"
 import { app } from "../src/app"
 import { prisma } from "../src/lib/prisma"
+import { resetDatabase } from "./helpers"
 
 let userId1: string
 let userId2: string
@@ -15,20 +16,7 @@ let testVenueId: string
 
 beforeAll(async () => {
     // FULL clean
-    await prisma.$transaction([
-        prisma.show.deleteMany(),
-        prisma.tour.deleteMany(),
-        prisma.bandInvite.deleteMany(),
-        prisma.venueInvite.deleteMany(),
-        prisma.conversationParticipant.deleteMany(),
-        prisma.message.deleteMany(),
-        prisma.bandMember.deleteMany(),
-        prisma.venueRepresentative.deleteMany(),
-        prisma.conversation.deleteMany(),
-        prisma.user.deleteMany(),
-        prisma.band.deleteMany(),
-        prisma.venue.deleteMany(),
-    ])
+    await resetDatabase();
 
     // Create test users
     const creatorRes = await request(app)
@@ -70,18 +58,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-    await prisma.$transaction([
-        prisma.conversationParticipant.deleteMany(),
-        prisma.bandInvite.deleteMany(),
-        prisma.venueInvite.deleteMany(),
-        prisma.message.deleteMany(),
-        prisma.bandMember.deleteMany(),
-        prisma.venueRepresentative.deleteMany(),
-        prisma.user.deleteMany(),
-        prisma.band.deleteMany(),
-        prisma.venue.deleteMany(),
-        prisma.conversation.deleteMany(),
-    ])
+    await resetDatabase();
 })
 
 describe("Venue API", () => {

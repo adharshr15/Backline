@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import request from "supertest"
 import { app } from "../src/app"
 import { prisma } from "../src/lib/prisma"
+import { resetDatabase } from "./helpers"
 import { ParticipantType } from "../generated/prisma/enums"
 
 let testConversationId1: string
@@ -19,18 +20,7 @@ let venue1Id: string
 let user3Id: string
 
 beforeAll(async () => {
-  await prisma.show.deleteMany()
-  await prisma.tour.deleteMany()
-  await prisma.conversationParticipant.deleteMany()
-  await prisma.message.deleteMany()
-  await prisma.bandMember.deleteMany()
-  await prisma.venueRepresentative.deleteMany()
-  await prisma.bandInvite.deleteMany()
-  await prisma.venueInvite.deleteMany()
-  await prisma.conversation.deleteMany()
-  await prisma.user.deleteMany()
-  await prisma.band.deleteMany()
-  await prisma.venue.deleteMany()
+  await resetDatabase();
 
   // Create test users
   const creatorRes = await request(app)
@@ -102,18 +92,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   // Cleanup DB completely after all tests
-  await prisma.show.deleteMany()
-  await prisma.tour.deleteMany()
-  await prisma.conversationParticipant.deleteMany()
-  await prisma.message.deleteMany()
-  await prisma.bandMember.deleteMany()
-  await prisma.venueRepresentative.deleteMany()
-  await prisma.bandInvite.deleteMany()
-  await prisma.venueInvite.deleteMany()
-  await prisma.conversation.deleteMany()
-  await prisma.user.deleteMany()
-  await prisma.band.deleteMany()
-  await prisma.venue.deleteMany()
+  await resetDatabase();
 })
 
 describe("Conversation Controller", () => {

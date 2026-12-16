@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { fail } from "../middlewares/error.middleware";
 import { AuthRequest } from "../middlewares/auth.middleware";
 import { ListingKind, ListingStatus } from "../../generated/prisma/client";
+import { canActAs, isValidParticipantType } from "../lib/authorization";
 
 // Shared owner selection so listings always carry a resolvable lister summary
 const ownerInclude = {
@@ -61,7 +63,7 @@ export const getListings = async (req: Request, res: Response) => {
 
     res.json(listings);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -74,6 +76,7 @@ export const getListingById = async (req: Request, res: Response) => {
       include: {
         ...ownerInclude,
         media: { where: { deletedAt: null }, orderBy: { position: "asc" } },
+        _count: { select: { saves: true } },
       },
     });
 
@@ -81,7 +84,7 @@ export const getListingById = async (req: Request, res: Response) => {
 
     res.json(listing);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -106,7 +109,7 @@ export const getListingsByProfile = async (req: Request, res: Response) => {
 
     res.json(listings);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -171,7 +174,7 @@ export const createListing = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(listing);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -216,7 +219,7 @@ export const updateListing = async (req: AuthRequest, res: Response) => {
     res.json(listing);
   } catch (error: any) {
     if (error.code === "P2025") return res.status(404).json({ error: "Listing not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -244,7 +247,7 @@ export const setListingStatus = async (req: AuthRequest, res: Response) => {
     res.json(listing);
   } catch (error: any) {
     if (error.code === "P2025") return res.status(404).json({ error: "Listing not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -264,13 +267,131 @@ export const deleteListing = async (req: AuthRequest, res: Response) => {
     res.json({ message: "Listing deleted" });
   } catch (error: any) {
     if (error.code === "P2025") return res.status(404).json({ error: "Listing not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
+  }
+};
+
+// SAVES
+
+const SAVED_PAGE_DEFAULT = 20;
+const SAVED_PAGE_MAX = 50;
+
+// Validate the caller-supplied saver and that the caller may act as it. Shared by
+// save, unsave, state and list so the inverse operations can't drift apart.
+// Sends the error response and returns null on failure.
+const resolveSaver = async (
+  req: AuthRequest,
+  res: Response,
+  source: { saverType?: unknown; saverId?: unknown },
+) => {
+  const userId = req.user?.userId;
+  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return null; }
+
+  const { saverType, saverId } = source;
+  if (!isValidParticipantType(saverType) || typeof saverId !== "string" || !saverId) {
+    res.status(400).json({ error: "saverType and saverId are required" });
+    return null;
+  }
+  if (!(await canActAs(userId, saverType, saverId))) {
+    res.status(403).json({ error: "You cannot act as this profile" });
+    return null;
+  }
+  return { saverType: saverType as string, saverId };
+};
+
+const listingExists = async (id: string) =>
+  !!(await prisma.listing.findFirst({ where: { id, deletedAt: null }, select: { id: true } }));
+
+const saveCount = (listingId: string) => prisma.listingSave.count({ where: { listingId } });
+
+// POST /listings/:id/save — save as a profile (idempotent).
+export const saveListing = async (req: AuthRequest, res: Response) => {
+  try {
+    const saver = await resolveSaver(req, res, req.body ?? {});
+    if (!saver) return;
+
+    const listingId = req.params.id as string;
+    if (!(await listingExists(listingId))) return res.status(404).json({ error: "Listing not found" });
+
+    await prisma.listingSave.upsert({
+      where: { listingId_saverType_saverId: { listingId, ...saver } },
+      create: { listingId, ...saver },
+      update: {},
+    });
+
+    res.status(201).json({ saved: true, saveCount: await saveCount(listingId) });
+  } catch (error: any) {
+    fail(res, error, "listing");
+  }
+};
+
+// DELETE /listings/:id/save — remove a save (no-op if not saved).
+export const unsaveListing = async (req: AuthRequest, res: Response) => {
+  try {
+    const saver = await resolveSaver(req, res, { ...req.body, ...req.query });
+    if (!saver) return;
+
+    const listingId = req.params.id as string;
+    await prisma.listingSave.deleteMany({ where: { listingId, ...saver } });
+
+    res.json({ saved: false, saveCount: await saveCount(listingId) });
+  } catch (error: any) {
+    fail(res, error, "listing");
+  }
+};
+
+// GET /listings/:id/save?saverType&saverId — whether this profile saved the listing.
+export const getListingSaveState = async (req: AuthRequest, res: Response) => {
+  try {
+    const saver = await resolveSaver(req, res, req.query);
+    if (!saver) return;
+
+    const listingId = req.params.id as string;
+    if (!(await listingExists(listingId))) return res.status(404).json({ error: "Listing not found" });
+
+    const row = await prisma.listingSave.findUnique({
+      where: { listingId_saverType_saverId: { listingId, ...saver } },
+      select: { id: true },
+    });
+
+    res.json({ saved: !!row, saveCount: await saveCount(listingId) });
+  } catch (error: any) {
+    fail(res, error, "listing");
+  }
+};
+
+// GET /listings/saved?saverType&saverId&limit&cursor — a profile's saved listings,
+// newest save first. Closed/claimed listings stay; soft-deleted ones are hidden.
+export const getSavedListings = async (req: AuthRequest, res: Response) => {
+  try {
+    const saver = await resolveSaver(req, res, req.query);
+    if (!saver) return;
+
+    const { limit, cursor } = req.query as Record<string, string | undefined>;
+    const parsed = Number(limit);
+    const take = Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, SAVED_PAGE_MAX) : SAVED_PAGE_DEFAULT;
+
+    const rows = await prisma.listingSave.findMany({
+      where: { ...saver, listing: { deletedAt: null } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: take + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      select: { id: true, listing: { include: ownerInclude } },
+    });
+
+    const page = rows.slice(0, take);
+    res.json({
+      items: page.map(r => r.listing),
+      nextCursor: rows.length > take ? page[page.length - 1].id : null,
+    });
+  } catch (error: any) {
+    fail(res, error, "listing");
   }
 };
 
 // MEDIA
 
-export const getListingMedia = async (req: Request, res: Response) => {
+export const getListingMedia =async (req: Request, res: Response) => {
   try {
     const listingId = req.params.id as string;
     const media = await prisma.listingMedia.findMany({
@@ -279,7 +400,7 @@ export const getListingMedia = async (req: Request, res: Response) => {
     });
     res.json(media);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -316,7 +437,7 @@ export const addListingMedia = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(media);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -336,7 +457,7 @@ export const deleteListingMedia = async (req: AuthRequest, res: Response) => {
     await prisma.listingMedia.update({ where: { id: mediaId }, data: { deletedAt: new Date() } });
     res.json({ message: "Deleted" });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };
 
@@ -409,6 +530,6 @@ export const reorderListingPhotos = async (req: AuthRequest, res: Response) => {
 
     res.json(updated);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "listing");
   }
 };

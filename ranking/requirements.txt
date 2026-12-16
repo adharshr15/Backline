@@ -1,0 +1,9 @@
+# Runtime: the ranking API (backline_rank.api).
+numpy
+scipy
+scikit-learn
+lightgbm
+implicit
+sentence-transformers
+fastapi
+uvicorn

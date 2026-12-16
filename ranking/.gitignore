@@ -1,0 +1,13 @@
+# Corpus exports, caches and trained models are rebuilt from scripts.
+data/*
+!data/text_cache.jsonl
+# LLM-made labels are not reproducible: keep them in git.
+!data/queries.jsonl
+!data/pool.json
+!data/judgments.jsonl
+models/
+results/
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/

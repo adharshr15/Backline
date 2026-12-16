@@ -1,11 +1,26 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { fail } from "../middlewares/error.middleware";
 import { AuthRequest } from "../middlewares/auth.middleware";
-import { AccountType, InviteStatus, ShowStatus } from "../../generated/prisma/client";
+import { InviteStatus, ShowStatus } from "../../generated/prisma/client";
+import { NotificationType, ParticipantType } from "../../generated/prisma/enums";
+import { canActAs, canActAsLower } from "../lib/authorization";
+import { notifyShow, retract } from "../lib/notifications";
+import { resolveSceneId } from "../lib/scenes";
+import { clampLimit, parsePage } from "../lib/query";
+import { showInclude, withRepostLists } from "../lib/showInclude";
+import { isProfileType, readFollowGraph, showSourceWhere } from "../lib/homeFeed";
 
+
+/** Returns a valid Date, or null for a missing/unparseable value. */
+const parseDate = (value: unknown): Date | null => {
+  if (typeof value !== "string" && !(value instanceof Date)) return null;
+  const d = new Date(value as string);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
 
 // Helper: Check if user manages show
-const canManageShow = async (showId: string, userId: string) => {
+export const canManageShow = async (showId: string, userId: string) => {
   const show = await prisma.show.findUnique({
     where: { id: showId },
     include: {
@@ -60,40 +75,30 @@ export const getShows = async (req: Request, res: Response) => {
       where.OR = [
         { createdByBandId: bandId },
         { bands: { some: { bandId } } },
-        { repostedByBands: { some: { id: bandId } } },
+        { reposts: { some: { reposterType: ParticipantType.BAND, reposterId: bandId } } },
       ];
     } else if (venueId) {
       where.OR = [
         { venueId },
         { createdByVenueId: venueId },
-        { repostedByVenues: { some: { id: venueId } } },
+        { reposts: { some: { reposterType: ParticipantType.VENUE, reposterId: venueId } } },
       ];
     } else if (userId) {
       where.OR = [
         { createdByUserId: userId },
-        { repostedByUsers: { some: { id: userId } } },
+        { reposts: { some: { reposterType: ParticipantType.USER, reposterId: userId } } },
       ];
     }
 
     const shows = await prisma.show.findMany({
       where,
-      include: {
-        venue: true,
-        tour: true,
-        bands: { include: { band: true } },
-        repostedByBands: { select: { id: true } },
-        repostedByUsers: { select: { id: true } },
-        repostedByVenues: { select: { id: true } },
-        rsvpBands: { select: { id: true } },
-        rsvpUsers: { select: { id: true } },
-        rsvpVenues: { select: { id: true } },
-      },
+      include: showInclude,
       orderBy: { date: past === 'true' ? 'desc' : 'asc' },
     });
 
-    res.json(shows);
+    res.json(shows.map(withRepostLists));
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -103,24 +108,14 @@ export const getShowById = async (req: Request, res: Response) => {
 
     const show = await prisma.show.findFirst({
       where: { id, deletedAt: null },
-      include: {
-        venue: true,
-        tour: true,
-        bands: { include: { band: true } },
-        repostedByBands: { select: { id: true } },
-        repostedByUsers: { select: { id: true } },
-        repostedByVenues: { select: { id: true } },
-        rsvpBands: { select: { id: true } },
-        rsvpUsers: { select: { id: true } },
-        rsvpVenues: { select: { id: true } },
-      }
+      include: showInclude
     });
 
     if (!show) return res.status(404).json({ error: "Show not found" });
 
-    res.json(show);
+    res.json(withRepostLists(show));
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -148,7 +143,7 @@ export const getMyShowInvites = async (req: AuthRequest, res: Response) => {
     res.json(invites);
 
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -184,7 +179,24 @@ export const createShow = async (req: AuthRequest, res: Response) => {
     // Check that only one creator exists
     const creatorCount = [ creatorUserId, creatorBandId, creatorVenueId ].filter((v) => v !== undefined && v !== null).length;
     if (creatorCount != 1) {
-      return res.status(402).json({ error: "There can only be one creator of a show" });
+      // 402 is Payment Required; this is a malformed request.
+      return res.status(400).json({ error: "There can only be one creator of a show" });
+    }
+
+    if (!city || !state || !country) {
+      return res.status(400).json({ error: "city, state and country are required" });
+    }
+
+    // `date` and `doors` are both required non-null DateTimes in the schema. Parsing
+    // them here turns a missing or malformed value into a 400 instead of a Prisma 500.
+    const showDate = parseDate(date);
+    if (!showDate) return res.status(400).json({ error: "A valid date is required" });
+
+    const doorsDate = parseDate(doors);
+    if (!doorsDate) return res.status(400).json({ error: "A valid doors time is required" });
+
+    if (status && !Object.values(ShowStatus).includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
     }
 
     // Check that user is creator user (only when creatorUserId is specified)
@@ -208,16 +220,21 @@ export const createShow = async (req: AuthRequest, res: Response) => {
       ? `/uploads/${files.posterImage[0].filename}`
       : undefined
 
+    // From the show's own city/state, not the venue's -- venueId is nullable, and
+    // deriving through the venue would drop every DIY/house show from discovery.
+    const sceneId = await resolveSceneId({ city, state, country });
+
     const show = await prisma.$transaction(async (tx) => {
       // Create show with creator band
       const newShow = await tx.show.create({
         data: {
-          date: new Date(date),
+          date: showDate,
           city,
           state,
           country,
+          sceneId,
           tourId,
-          doors,
+          doors: doorsDate,
           posterUrl: posterImageUrl,
           ticketsUrl,
           status,
@@ -274,7 +291,7 @@ export const createShow = async (req: AuthRequest, res: Response) => {
     res.status(201).json(fullShow);
 
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -294,6 +311,36 @@ export const updateShow = async (req: AuthRequest, res: Response) => {
 
     const files = req.files as Record<string, Express.Multer.File[]>;
     const posterUrl = files?.posterImage?.[0] ? `/uploads/${files.posterImage[0].filename}` : undefined;
+
+    // Reject malformed dates/status up front rather than letting Prisma 500.
+    const nextDate = date !== undefined ? parseDate(date) : undefined;
+    if (date !== undefined && !nextDate) {
+      return res.status(400).json({ error: "A valid date is required" });
+    }
+
+    const nextDoors = doors !== undefined ? parseDate(doors) : undefined;
+    if (doors !== undefined && !nextDoors) {
+      return res.status(400).json({ error: "A valid doors time is required" });
+    }
+
+    if (status !== undefined && !Object.values(ShowStatus).includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+
+    // Keep sceneId tracking the show's current city/state. Resolved against the
+    // merged location, and outside the transaction since it may create a Scene.
+    let nextSceneId: string | null | undefined;
+    if (city || state || country) {
+      const existing = await prisma.show.findUnique({
+        where: { id },
+        select: { city: true, state: true, country: true },
+      });
+      nextSceneId = await resolveSceneId({
+        city: city ?? existing?.city,
+        state: state ?? existing?.state,
+        country: country ?? existing?.country,
+      });
+    }
 
     const updatedShow = await prisma.$transaction(async (tx) => {
       // --- Venue: decide what to update ---
@@ -322,8 +369,10 @@ export const updateShow = async (req: AuthRequest, res: Response) => {
       await tx.show.update({
         where: { id },
         data: {
-          date: date ? new Date(date) : undefined,
-          city, state, country, tourId, doors, status, notes, ticketsUrl,
+          date: nextDate ?? undefined,
+          doors: nextDoors ?? undefined,
+          city, state, country, tourId, status, notes, ticketsUrl,
+          ...(nextSceneId !== undefined ? { sceneId: nextSceneId } : {}),
           ...venueUpdate,
           ...(bandLineup !== undefined ? { bandLineup: bandLineup || null } : {}),
           ...(posterUrl && { posterUrl }),
@@ -370,7 +419,7 @@ export const updateShow = async (req: AuthRequest, res: Response) => {
 
   } catch (error: any) {
     if (error.code === "P2025") return res.status(404).json({ error: "Show not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -406,7 +455,7 @@ export const leaveShow = async (req: AuthRequest, res: Response) => {
     res.json({ success: true });
   } catch (error: any) {
     console.error(error);
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -433,12 +482,43 @@ export const deleteShow = async (req: AuthRequest, res: Response) => {
     if (error.code === "P2025")
       return res.status(404).json({ error: "Show not found" });
 
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
 
 // REPOST
+
+type RepostBody = {
+  reposterType?: 'user' | 'band' | 'venue';
+  reposterBandId?: string;
+  reposterVenueId?: string;
+};
+
+/**
+ * The ShowRepost key a request reposts as, after the acting-as check. Shared by
+ * repost and unrepost so the inverse can never skip the check again.
+ */
+const resolveReposter = async (
+  userId: string,
+  { reposterType, reposterBandId, reposterVenueId }: RepostBody = {},
+): Promise<{ reposterType: ParticipantType; reposterId: string } | { status: number; error: string }> => {
+  if (reposterType === 'band') {
+    if (!reposterBandId) return { status: 400, error: "reposterBandId required" };
+    if (!(await canActAs(userId, ParticipantType.BAND, reposterBandId))) {
+      return { status: 403, error: "Not a member of this band" };
+    }
+    return { reposterType: ParticipantType.BAND, reposterId: reposterBandId };
+  }
+  if (reposterType === 'venue') {
+    if (!reposterVenueId) return { status: 400, error: "reposterVenueId required" };
+    if (!(await canActAs(userId, ParticipantType.VENUE, reposterVenueId))) {
+      return { status: 403, error: "Not a representative of this venue" };
+    }
+    return { reposterType: ParticipantType.VENUE, reposterId: reposterVenueId };
+  }
+  return { reposterType: ParticipantType.USER, reposterId: userId };
+};
 
 export const repostShow = async (req: AuthRequest, res: Response) => {
   try {
@@ -446,38 +526,26 @@ export const repostShow = async (req: AuthRequest, res: Response) => {
     const userId = req.user?.userId;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const { reposterType, reposterBandId, reposterVenueId } = req.body as {
-      reposterType: 'user' | 'band' | 'venue';
-      reposterBandId?: string;
-      reposterVenueId?: string;
-    };
-
     const show = await prisma.show.findFirst({ where: { id: showId, deletedAt: null } });
     if (!show) return res.status(404).json({ error: "Show not found" });
 
-    if (reposterType === 'band') {
-      if (!reposterBandId) return res.status(400).json({ error: "reposterBandId required" });
-      const membership = await prisma.bandMember.findFirst({ where: { bandId: reposterBandId, userId } });
-      if (!membership) return res.status(403).json({ error: "Not a member of this band" });
-      const existing = await prisma.show.findFirst({ where: { id: showId, repostedByBands: { some: { id: reposterBandId } } } });
-      if (existing) return res.status(409).json({ error: "Already reposted" });
-      await prisma.show.update({ where: { id: showId }, data: { repostedByBands: { connect: { id: reposterBandId } } } });
-    } else if (reposterType === 'venue') {
-      if (!reposterVenueId) return res.status(400).json({ error: "reposterVenueId required" });
-      const rep = await prisma.venueRepresentative.findFirst({ where: { venueId: reposterVenueId, userId } });
-      if (!rep) return res.status(403).json({ error: "Not a representative of this venue" });
-      const existing = await prisma.show.findFirst({ where: { id: showId, repostedByVenues: { some: { id: reposterVenueId } } } });
-      if (existing) return res.status(409).json({ error: "Already reposted" });
-      await prisma.show.update({ where: { id: showId }, data: { repostedByVenues: { connect: { id: reposterVenueId } } } });
-    } else {
-      const existing = await prisma.show.findFirst({ where: { id: showId, repostedByUsers: { some: { id: userId } } } });
-      if (existing) return res.status(409).json({ error: "Already reposted" });
-      await prisma.show.update({ where: { id: showId }, data: { repostedByUsers: { connect: { id: userId } } } });
+    const reposter = await resolveReposter(userId, req.body);
+    if ('error' in reposter) return res.status(reposter.status).json({ error: reposter.error });
+
+    try {
+      // Stamped by the app server, not the database, so it compares cleanly
+      // against the Home feed's asOf.
+      await prisma.showRepost.create({ data: { showId, ...reposter, createdAt: new Date() } });
+    } catch (error: any) {
+      if (error.code === "P2002") return res.status(409).json({ error: "Already reposted" });
+      throw error;
     }
+
+    await notifyShow(NotificationType.SHOW_REPOST, { type: reposter.reposterType, id: reposter.reposterId }, showId);
 
     res.json({ message: "Reposted" });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -487,107 +555,84 @@ export const unrepostShow = async (req: AuthRequest, res: Response) => {
     const userId = req.user?.userId;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const { reposterType, reposterBandId, reposterVenueId } = req.body as {
-      reposterType: 'user' | 'band' | 'venue';
-      reposterBandId?: string;
-      reposterVenueId?: string;
-    };
+    // `repostShow` checks the acting-as; this path must too, or anyone can
+    // remove any band's repost.
+    const reposter = await resolveReposter(userId, req.body);
+    if ('error' in reposter) return res.status(reposter.status).json({ error: reposter.error });
 
-    if (reposterType === 'band') {
-      if (!reposterBandId) return res.status(400).json({ error: "reposterBandId required" });
-      await prisma.show.update({ where: { id: showId }, data: { repostedByBands: { disconnect: { id: reposterBandId } } } });
-    } else if (reposterType === 'venue') {
-      if (!reposterVenueId) return res.status(400).json({ error: "reposterVenueId required" });
-      await prisma.show.update({ where: { id: showId }, data: { repostedByVenues: { disconnect: { id: reposterVenueId } } } });
-    } else {
-      await prisma.show.update({ where: { id: showId }, data: { repostedByUsers: { disconnect: { id: userId } } } });
-    }
+    const show = await prisma.show.findUnique({ where: { id: showId }, select: { id: true } });
+    if (!show) return res.status(404).json({ error: "Show not found" });
+
+    await prisma.showRepost.deleteMany({ where: { showId, ...reposter } });
+    await retract(NotificationType.SHOW_REPOST, {
+      actor: { type: reposter.reposterType, id: reposter.reposterId },
+      showId,
+    });
 
     res.json({ message: "Unreposted" });
   } catch (error: any) {
-    if (error.code === "P2025") return res.status(404).json({ error: "Show not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
 
 // FEED
 
-export const getFeedShows = async (req: Request, res: Response) => {
+/**
+ * GET /shows/feed?followerType=&followerId=&page=&limit=
+ *
+ * Authenticated. The feed is a profile's personalized view, built from who it
+ * follows -- reading it discloses that profile's entire follow graph, so the
+ * caller must be able to act as the profile.
+ */
+export const getFeedShows = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
     const { followerType, followerId } = req.query as Record<string, string>;
     if (!followerType || !followerId) {
       return res.status(400).json({ error: "followerType and followerId are required" });
     }
 
-    const typeMap: Record<string, AccountType> = { user: 'USER', band: 'BAND', venue: 'VENUE' };
-    const dbType = typeMap[followerType];
-    if (!dbType) return res.status(400).json({ error: "Invalid followerType" });
+    if (!isProfileType(followerType)) return res.status(400).json({ error: "Invalid followerType" });
 
-    const followerFilter =
-      followerType === 'band'  ? { followerBandId: followerId } :
-      followerType === 'venue' ? { followerVenueId: followerId } :
-                                 { followerUserId: followerId };
-
-    const follows = await prisma.follow.findMany({
-      where: { followerType: dbType, ...followerFilter },
-    });
-
-    const sceneFollows = await prisma.sceneFollow.findMany({
-      where: { followerId, followerType },
-      select: { city: true, state: true },
-    });
-
-    if (follows.length === 0 && sceneFollows.length === 0) return res.json([]);
-
-    const orConditions: any[] = [];
-
-    for (const sf of sceneFollows) {
-      orConditions.push({
-        city:  { equals: sf.city,  mode: 'insensitive' },
-        state: { equals: sf.state, mode: 'insensitive' },
-      });
+    if (!(await canActAsLower(userId, followerType, followerId))) {
+      return res.status(403).json({ error: "You cannot read this profile's feed" });
     }
 
-    for (const f of follows) {
-      if (f.followeeType === 'BAND' && f.followeeBandId) {
-        orConditions.push({ createdByBandId: f.followeeBandId });
-        orConditions.push({ bands: { some: { bandId: f.followeeBandId } } });
-        orConditions.push({ repostedByBands: { some: { id: f.followeeBandId } } });
-      } else if (f.followeeType === 'VENUE' && f.followeeVenueId) {
-        orConditions.push({ venueId: f.followeeVenueId });
-        orConditions.push({ createdByVenueId: f.followeeVenueId });
-        orConditions.push({ repostedByVenues: { some: { id: f.followeeVenueId } } });
-      } else if (f.followeeType === 'USER' && f.followeeUserId) {
-        orConditions.push({ createdByUserId: f.followeeUserId });
-        orConditions.push({ repostedByUsers: { some: { id: f.followeeUserId } } });
-      }
-    }
+    const page = parsePage(req.query.page);
+    const limit = clampLimit(req.query.limit, 30);
+
+    // A fixed number of clauses (at most nine), however many profiles are
+    // followed; scene follows match on the indexed sceneId, not city text.
+    const orConditions = showSourceWhere(await readFollowGraph(followerType, followerId));
+    if (orConditions.length === 0) return res.json([]);
 
     const shows = await prisma.show.findMany({
       where: { deletedAt: null, date: { gte: new Date() }, OR: orConditions },
-      include: {
-        venue: true,
-        tour: true,
-        bands: { include: { band: true } },
-        repostedByBands: { select: { id: true } },
-        repostedByUsers: { select: { id: true } },
-        repostedByVenues: { select: { id: true } },
-        rsvpBands: { select: { id: true } },
-        rsvpUsers: { select: { id: true } },
-        rsvpVenues: { select: { id: true } },
-      },
+      include: showInclude,
       orderBy: { date: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
 
-    res.json(shows);
+    res.json(shows.map(withRepostLists));
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
 
 // RSVP
+
+type RsvpBody = { rsvpType: 'user' | 'band' | 'venue'; rsvpBandId?: string; rsvpVenueId?: string };
+
+/** The profile an RSVP request acts as. Only call after the handler's own check. */
+const rsvpActor = (userId: string, { rsvpType, rsvpBandId, rsvpVenueId }: RsvpBody) =>
+  rsvpType === 'band'  ? { type: ParticipantType.BAND,  id: rsvpBandId! } :
+  rsvpType === 'venue' ? { type: ParticipantType.VENUE, id: rsvpVenueId! } :
+                         { type: ParticipantType.USER,  id: userId };
 
 export const rsvpShow = async (req: AuthRequest, res: Response) => {
   try {
@@ -624,9 +669,11 @@ export const rsvpShow = async (req: AuthRequest, res: Response) => {
       await prisma.show.update({ where: { id: showId }, data: { rsvpUsers: { connect: { id: userId } } } });
     }
 
+    await notifyShow(NotificationType.SHOW_RSVP, rsvpActor(userId, req.body), showId);
+
     res.json({ message: "RSVP'd" });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -644,18 +691,27 @@ export const unrsvpShow = async (req: AuthRequest, res: Response) => {
 
     if (rsvpType === 'band') {
       if (!rsvpBandId) return res.status(400).json({ error: "rsvpBandId required" });
+      // `rsvpShow` checks membership; this path must too.
+      if (!(await canActAs(userId, ParticipantType.BAND, rsvpBandId))) {
+        return res.status(403).json({ error: "Not a member of this band" });
+      }
       await prisma.show.update({ where: { id: showId }, data: { rsvpBands: { disconnect: { id: rsvpBandId } } } });
     } else if (rsvpType === 'venue') {
       if (!rsvpVenueId) return res.status(400).json({ error: "rsvpVenueId required" });
+      if (!(await canActAs(userId, ParticipantType.VENUE, rsvpVenueId))) {
+        return res.status(403).json({ error: "Not a representative of this venue" });
+      }
       await prisma.show.update({ where: { id: showId }, data: { rsvpVenues: { disconnect: { id: rsvpVenueId } } } });
     } else {
       await prisma.show.update({ where: { id: showId }, data: { rsvpUsers: { disconnect: { id: userId } } } });
     }
 
+    await retract(NotificationType.SHOW_RSVP, { actor: rsvpActor(userId, req.body), showId });
+
     res.json({ message: "RSVP removed" });
   } catch (error: any) {
     if (error.code === "P2025") return res.status(404).json({ error: "Show not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
@@ -673,107 +729,17 @@ export const getRsvpShows = async (req: AuthRequest, res: Response) => {
 
     const shows = await prisma.show.findMany({
       where,
-      include: {
-        venue: true,
-        tour: true,
-        bands: { include: { band: true } },
-        repostedByBands: { select: { id: true } },
-        repostedByUsers: { select: { id: true } },
-        repostedByVenues: { select: { id: true } },
-        rsvpBands: { select: { id: true } },
-        rsvpUsers: { select: { id: true } },
-        rsvpVenues: { select: { id: true } },
-      },
+      include: showInclude,
       orderBy: { date: 'asc' },
     });
 
-    res.json(shows);
+    res.json(shows.map(withRepostLists));
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    fail(res, error, "show");
   }
 };
 
 
 // MEDIA
 
-export const getShowMedia = async (req: Request, res: Response) => {
-  try {
-    const showId = req.params.id as string;
-    const media = await prisma.showMedia.findMany({
-      where: { showId, deletedAt: null },
-      orderBy: { createdAt: "desc" },
-    });
-    res.json(media);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-export const addShowMedia = async (req: AuthRequest, res: Response) => {
-  try {
-    const showId = req.params.id as string;
-    const userId = req.user?.userId;
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-
-    const file = req.file as Express.Multer.File | undefined;
-    if (!file) return res.status(400).json({ error: "No media file provided" });
-
-    const { contributorType, contributorId, type } = req.body as {
-      contributorType?: string;
-      contributorId?: string;
-      type?: string;
-    };
-
-    const show = await prisma.show.findFirst({ where: { id: showId, deletedAt: null } });
-    if (!show) return res.status(404).json({ error: "Show not found" });
-
-    const media = await prisma.showMedia.create({
-      data: {
-        showId,
-        url: `/uploads/${file.filename}`,
-        type: type === "VIDEO" ? "VIDEO" : "PHOTO",
-        uploaderUserId: userId,
-        contributorType: contributorType ?? "USER",
-        contributorId: contributorId ?? userId,
-      },
-    });
-
-    res.status(201).json(media);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-export const deleteShowMedia = async (req: AuthRequest, res: Response) => {
-  try {
-    const mediaId = req.params.mediaId as string;
-    const userId = req.user?.userId;
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-
-    const media = await prisma.showMedia.findUnique({ where: { id: mediaId } });
-    if (!media || media.deletedAt) return res.status(404).json({ error: "Media not found" });
-
-    // Uploader can always delete their own media
-    let allowed = media.uploaderUserId === userId;
-
-    // Show owner (creator user / creator band member / creator or attached venue rep)
-    if (!allowed) allowed = await canManageShow(media.showId, userId);
-
-    // Member of any band on the show's lineup
-    if (!allowed) {
-      const show = await prisma.show.findUnique({
-        where: { id: media.showId },
-        include: { bands: { include: { band: { include: { members: true } } } } },
-      });
-      allowed = !!show?.bands.some(sb => sb.band.members.some(m => m.userId === userId));
-    }
-
-    if (!allowed) return res.status(403).json({ error: "Not allowed to delete this media" });
-
-    await prisma.showMedia.update({ where: { id: mediaId }, data: { deletedAt: new Date() } });
-    res.json({ message: "Deleted" });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-};
 

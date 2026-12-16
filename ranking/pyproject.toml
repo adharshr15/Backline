@@ -1,0 +1,11 @@
+[project]
+name = "backline-rank"
+version = "0.1.0"
+description = "Learned search and Home-feed ranking service for Backline"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["backline_rank*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

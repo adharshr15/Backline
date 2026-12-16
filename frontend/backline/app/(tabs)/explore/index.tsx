@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
     View, TextInput, FlatList, TouchableOpacity,
-    ScrollView, StyleSheet, ActivityIndicator, useColorScheme,
+    StyleSheet, ActivityIndicator, useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -9,41 +9,62 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { ThemedText } from '@/components/themed-text';
-import { BASE_URL } from '@/services/api';
-import api from '@/services/api';
+import api, { BASE_URL } from '@/services/api';
 import { Fonts } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
+import { useTabHref } from '@/hooks/use-tab-href';
 import { useAuth } from '@/context/AuthContext';
-import type { Band, Venue } from '@/context/AuthContext';
-import { getBandsByFilter, BandSummary } from '@/services/band.service';
-import { getVenuesByFilter, VenueSummary } from '@/services/venue.service';
-import NearbyShowsSection from '@/components/explore/NearbyShowsSection';
-import DiscoverSection, { DiscoverItem } from '@/components/explore/DiscoverSection';
-import GenreFilterChips from '@/components/explore/GenreFilterChips';
+import SectionRail from '@/components/explore/SectionRail';
+import LocationPickerModal from '@/components/marketplace/location-picker-modal';
+import RankerToggle from '@/components/dev/ranker-toggle';
+import { Ranker, useRanker } from '@/hooks/use-ranker';
+import {
+    getExplore, getExplorePosts, ExploreSection, ExploreLocation, SeeMore, ProfileType,
+} from '@/services/explore.service';
 import { getFollowedScenes, getSceneCities, SceneFollow, SceneCity } from '@/services/scene.service';
+import {
+    getSavedLocation, saveLocation, getHistory, addToHistory, clearHistory, SavedLocation,
+} from '@/utils/location-preference';
+
+const LOCATION_SCOPE = 'explore' as const;
+const SEARCH_DEBOUNCE_MS = 250;
+/** Posts per grid; matches the backend's BLOCK_SIZE. */
+const POST_BLOCK = 9;
+
+type SearchResultType = 'USER' | 'BAND' | 'VENUE' | 'SHOW' | 'SCENE' | 'LISTING';
 
 type SearchResult = {
     id: string;
+    type: SearchResultType;
     name: string;
     subtitle: string;
     profileImageUrl: string | null;
-    accountType: 'USER' | 'BAND' | 'VENUE';
+    accountType: 'USER' | 'BAND' | 'VENUE' | null;
+    city?: string | null;
+    state?: string | null;
 };
 
-const TYPE_LABEL: Record<string, string> = {
+const TYPE_LABEL: Record<SearchResultType, string> = {
     USER: 'User',
     BAND: 'Band',
     VENUE: 'Venue',
+    SHOW: 'Show',
+    SCENE: 'Scene',
+    LISTING: 'Gear',
 };
 
-const VIEW_PATH: Record<string, string> = {
-    USER: '/explore/view-user',
-    BAND: '/explore/view-band',
-    VENUE: '/explore/view-venue',
+const VIEW_SCREEN: Record<string, string> = {
+    USER: 'view-user',
+    BAND: 'view-band',
+    VENUE: 'view-venue',
 };
+
+/** Profiles are round; shows, scenes and gear are square tiles, as elsewhere in the app. */
+const SQUARE_TYPES = new Set<SearchResultType>(['SHOW', 'SCENE', 'LISTING']);
 
 export default function ExploreScreen() {
     const router = useRouter();
+    const tabHref = useTabHref();
     const scheme = useColorScheme();
     const isDark = scheme === 'dark';
     const textColor = useThemeColor({}, 'text');
@@ -54,103 +75,231 @@ export default function ExploreScreen() {
     const [query, setQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [searchLoading, setSearchLoading] = useState(false);
+    const searchReqId = useRef(0);
+    const ranker = useRanker();
+    const [searchRanker, setSearchRanker] = useState<Ranker | null>(null);
 
     const [location, setLocation] = useState<{ city: string | null; state: string | null }>({ city: null, state: null });
+    const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [locationLoading, setLocationLoading] = useState(true);
+    const [pickerVisible, setPickerVisible] = useState(false);
+    const [history, setHistory] = useState<SavedLocation[]>([]);
 
-    const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-    const [bands, setBands] = useState<BandSummary[]>([]);
-    const [venues, setVenues] = useState<VenueSummary[]>([]);
+    const [sections, setSections] = useState<ExploreSection[]>([]);
+    const [feedLocation, setFeedLocation] = useState<ExploreLocation | null>(null);
+    const [feedLoading, setFeedLoading] = useState(true);
+    const [postsCursor, setPostsCursor] = useState<string | null>(null);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const loadingMoreRef = useRef(false);
+    // Bumped on every feed reload; a posts page from an older feed is dropped.
+    const feedGen = useRef(0);
+
     const [followedScenes, setFollowedScenes] = useState<SceneFollow[]>([]);
     const [sceneCities, setSceneCities] = useState<SceneCity[]>([]);
 
     const profileType = (
         activeProfile?.accountType === 'BAND' ? 'band' :
         activeProfile?.accountType === 'VENUE' ? 'venue' : 'user'
-    ) as 'user' | 'band' | 'venue';
+    ) as ProfileType;
 
-    // Load followed scenes and discover-able cities
+    // Cities offered by the picker: followed scenes first, then everywhere else.
     useEffect(() => {
         if (!activeProfile) return;
         getFollowedScenes(activeProfile.id, profileType).then(setFollowedScenes).catch(() => {});
         getSceneCities().then(setSceneCities).catch(() => {});
     }, [activeProfile?.id]);
 
-    // Resolve location on mount: try GPS, fall back to profile
+    useEffect(() => { getHistory(LOCATION_SCOPE).then(setHistory); }, []);
+
+    const resolveViaGps = useCallback(async () => {
+        try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status === 'granted') {
+                const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+                const [addr] = await Location.reverseGeocodeAsync(loc.coords);
+                return {
+                    city: addr?.city ?? null,
+                    state: addr?.region ?? null,
+                    coords: { lat: loc.coords.latitude, lng: loc.coords.longitude },
+                };
+            }
+        } catch {}
+        return { city: null, state: null, coords: null };
+    }, []);
+
+    // Startup: a saved manual choice wins, then the profile's own city, then GPS.
+    // Whatever resolves is handed to /explore; the backend does the rest.
     useEffect(() => {
         (async () => {
             setLocationLoading(true);
-            try {
-                const { status } = await Location.requestForegroundPermissionsAsync();
-                if (status === 'granted') {
-                    const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-                    const [addr] = await Location.reverseGeocodeAsync(loc.coords);
-                    if (addr.city && addr.region) {
-                        setLocation({ city: addr.city, state: addr.region });
-                        setLocationLoading(false);
-                        return;
-                    }
-                }
-            } catch {}
-            setLocation({
-                city: activeProfile?.city ?? null,
-                state: activeProfile?.state ?? null,
-            });
+            const saved = await getSavedLocation(LOCATION_SCOPE);
+            if (saved) {
+                setLocation({ city: saved.city, state: saved.state });
+            } else if (activeProfile?.city && activeProfile?.state) {
+                setLocation({ city: activeProfile.city, state: activeProfile.state });
+            } else {
+                const gps = await resolveViaGps();
+                setLocation({ city: gps.city, state: gps.state });
+                setCoords(gps.coords);
+            }
             setLocationLoading(false);
         })();
-    }, []);
-
-    // Pre-select genre for BAND profiles
-    useEffect(() => {
-        if (activeProfile?.accountType === 'BAND') {
-            const genre = (activeProfile as Band).genre;
-            if (genre) setSelectedGenres([genre]);
-        }
     }, [activeProfile?.id]);
 
-    // Load discovery data when location or genres change
+    // Profile + location, sent identically to /explore and /explore/posts so a
+    // cursor is only ever continued against the feed that issued it.
+    const feedOpts = activeProfile ? {
+        profileId: activeProfile.id,
+        profileType,
+        city: location.city,
+        state: location.state,
+        lat: coords?.lat,
+        lng: coords?.lng,
+    } : null;
+
+    // The feed itself.
     useEffect(() => {
-        if (!location.city || !location.state) return;
-        const city = location.city;
-        const state = location.state;
-        const genre = selectedGenres[0];
+        if (!feedOpts || locationLoading) return;
+        const gen = ++feedGen.current;
+        setFeedLoading(true);
+        setPostsCursor(null);
+        getExplore(feedOpts)
+            .then(res => {
+                if (gen !== feedGen.current) return;
+                setSections(res.sections);
+                setFeedLocation(res.location);
+                setPostsCursor(res.postsCursor);
+            })
+            .catch(() => {
+                if (gen !== feedGen.current) return;
+                setSections([]);
+                setFeedLocation(null);
+            })
+            .finally(() => { if (gen === feedGen.current) setFeedLoading(false); });
+    }, [activeProfile?.id, profileType, location.city, location.state, coords, locationLoading]);
 
-        getBandsByFilter({
-            city,
-            state,
-            genre,
-            limit: 12,
-            excludeId: activeProfile?.accountType === 'BAND' ? activeProfile.id : undefined,
-        }).then(setBands).catch(() => setBands([]));
-
-        getVenuesByFilter({ city, state, limit: 12 })
-            .then(setVenues).catch(() => setVenues([]));
-    }, [location.city, location.state, selectedGenres]);
-
-    const handleSearch = useCallback(async (text: string) => {
-        setQuery(text);
-        if (!text.trim()) { setSearchResults([]); return; }
-        setSearchLoading(true);
+    // Past the last rail the feed keeps going as grids of posts.
+    const loadMorePosts = async () => {
+        if (!feedOpts || !postsCursor || loadingMoreRef.current) return;
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
+        const gen = feedGen.current;
         try {
-            const res = await api.get('/search', { params: { q: text.trim() } });
-            setSearchResults(res.data);
-        } catch (e) {
-            console.error('search error:', e);
+            const res = await getExplorePosts({ ...feedOpts, cursor: postsCursor });
+            if (gen !== feedGen.current) return;
+            const blocks: ExploreSection[] = [];
+            for (let i = 0; i < res.items.length; i += POST_BLOCK) {
+                blocks.push({
+                    key: `posts:tail:${res.items[i].id}`,
+                    title: '',
+                    kind: 'POSTS',
+                    seeMore: { path: '', params: {} },
+                    items: res.items.slice(i, i + POST_BLOCK),
+                });
+            }
+            setSections(prev => [...prev, ...blocks]);
+            setPostsCursor(res.nextCursor);
+        } catch {
+            // Keep the cursor; the next onEndReached retries.
         } finally {
-            setSearchLoading(false);
+            loadingMoreRef.current = false;
+            setLoadingMore(false);
         }
+    };
+
+    const applyLocation = useCallback((loc: { city: string; state: string | null }) => {
+        setLocation(loc);
+        setCoords(null);
+        saveLocation(LOCATION_SCOPE, loc);
+        addToHistory(LOCATION_SCOPE, loc).then(setHistory);
+        setPickerVisible(false);
     }, []);
 
-    const handleGenreToggle = (genre: string) => {
-        setSelectedGenres(prev =>
-            prev.includes(genre) ? prev.filter(g => g !== genre) : [...prev, genre]
-        );
+    const handleClearHistory = useCallback(() => { clearHistory(LOCATION_SCOPE); setHistory([]); }, []);
+
+    const handleUseCurrentLocation = useCallback(async () => {
+        setLocationLoading(true);
+        const gps = await resolveViaGps();
+        if (gps.city) {
+            applyLocation({ city: gps.city, state: gps.state });
+        } else if (gps.coords) {
+            setLocation({ city: null, state: null });
+            setCoords(gps.coords);
+            setPickerVisible(false);
+        }
+        setLocationLoading(false);
+    }, [resolveViaGps, applyLocation]);
+
+    // A suggestion pick already carries a state; only raw free text needs geocoding.
+    const handleSelectCity = useCallback(async (loc: { city: string; state: string | null }) => {
+        if (loc.state) { applyLocation(loc); return; }
+        try {
+            const [geo] = await Location.geocodeAsync(loc.city);
+            if (geo) {
+                const [addr] = await Location.reverseGeocodeAsync(geo);
+                if (addr?.city) { applyLocation({ city: addr.city, state: addr.region ?? null }); return; }
+            }
+        } catch {}
+        applyLocation(loc);
+    }, [applyLocation]);
+
+    /**
+     * Debounced search with a race guard: without the id check a slow response
+     * for "me" can land after a fast one for "meta" and overwrite it.
+     */
+    const trimmedQuery = query.trim();
+    useEffect(() => {
+        if (!trimmedQuery) { setSearchResults([]); setSearchLoading(false); return; }
+        setSearchLoading(true);
+        const id = ++searchReqId.current;
+        const t = setTimeout(async () => {
+            try {
+                const res = await api.get('/search', {
+                    params: { q: trimmedQuery, ...(ranker ? { ranker } : {}) },
+                });
+                // /search returns an envelope: { results, counts, page, limit, hasMore, ranker }.
+                if (id === searchReqId.current) {
+                    setSearchResults(res.data?.results ?? []);
+                    setSearchRanker(res.data?.ranker ?? null);
+                }
+            } catch {
+                if (id === searchReqId.current) setSearchResults([]);
+            } finally {
+                if (id === searchReqId.current) setSearchLoading(false);
+            }
+        }, SEARCH_DEBOUNCE_MS);
+        return () => clearTimeout(t);
+    }, [trimmedQuery, ranker]);
+
+    const handleSeeMore = useCallback((section: { title: string; kind: string; seeMore: SeeMore }) => {
+        router.push({
+            pathname: tabHref('section-list'),
+            params: {
+                title: section.title,
+                kind: section.kind,
+                path: section.seeMore.path,
+                params: JSON.stringify(section.seeMore.params ?? {}),
+            },
+        });
+    }, [router, tabHref]);
+
+    const openResult = (item: SearchResult) => {
+        switch (item.type) {
+            case 'SHOW':
+                return router.push({ pathname: tabHref('show'), params: { id: item.id } });
+            case 'LISTING':
+                return router.push({ pathname: tabHref('listing'), params: { id: item.id } });
+            case 'SCENE':
+                return router.push({ pathname: tabHref('scene'), params: { city: item.city, state: item.state } } as any);
+            default:
+                return router.push(tabHref(`${VIEW_SCREEN[item.type]}/${item.id}`));
+        }
     };
 
     const renderSearchItem = ({ item }: { item: SearchResult }) => (
         <TouchableOpacity
             style={[styles.searchRow, { borderBottomColor: isDark ? '#2a2a2a' : '#eee' }]}
-            onPress={() => router.push(`${VIEW_PATH[item.accountType]}/${item.id}` as any)}
+            onPress={() => openResult(item)}
             activeOpacity={0.7}
         >
             <Image
@@ -159,40 +308,33 @@ export default function ExploreScreen() {
                         ? { uri: `${BASE_URL}${item.profileImageUrl}` }
                         : require('@/assets/images/default/profileImage.png')
                 }
-                style={styles.searchAvatar}
+                style={[styles.searchAvatar, SQUARE_TYPES.has(item.type) && styles.searchTile]}
             />
             <View style={styles.searchRowText}>
                 <ThemedText style={styles.searchName}>{item.name}</ThemedText>
                 <ThemedText style={styles.searchSubtitle}>{item.subtitle}</ThemedText>
             </View>
             <View style={[styles.badge, { backgroundColor: isDark ? '#2a2a2a' : '#f0f0f0' }]}>
-                <ThemedText style={styles.badgeText}>{TYPE_LABEL[item.accountType]}</ThemedText>
+                <ThemedText style={styles.badgeText}>{TYPE_LABEL[item.type] ?? item.type}</ThemedText>
             </View>
         </TouchableOpacity>
     );
 
-    const locationLabel = location.city && location.state
-        ? `${location.city}, ${location.state}`
-        : null;
+    // Prefer the location the backend actually resolved to; it may have snapped
+    // coordinates or a loose city to a real scene.
+    const locationLabel =
+        feedLocation ? `${feedLocation.city}, ${feedLocation.state}` :
+        location.city && location.state ? `${location.city}, ${location.state}` :
+        location.city ?? null;
 
-    const bandItems: DiscoverItem[] = bands.map(b => ({
-        id: b.id,
-        name: b.name,
-        subtitle: [b.genre, b.city && b.state ? `${b.city}, ${b.state}` : null].filter(Boolean).join(' · '),
-        profileImageUrl: b.profileImageUrl,
-        accountType: 'BAND',
-    }));
-
-    const venueItems: DiscoverItem[] = venues.map(v => ({
-        id: v.id,
-        name: v.name,
-        subtitle: v.city && v.state ? `${v.city}, ${v.state}` : '',
-        profileImageUrl: v.profileImageUrl,
-        accountType: 'VENUE',
-    }));
-
-    const accountType = activeProfile?.accountType;
-    const hasLocation = !!(location.city && location.state);
+    const citySuggestions = [
+        ...followedScenes.map(s => ({ city: s.city, state: s.state, venueCount: undefined as number | undefined })),
+        ...sceneCities
+            .filter(c => !followedScenes.some(f =>
+                f.city.toLowerCase() === c.city.toLowerCase() &&
+                f.state.toLowerCase() === c.state.toLowerCase()))
+            .map(c => ({ city: c.city, state: c.state, venueCount: c.venueCount })),
+    ];
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]}>
@@ -203,31 +345,37 @@ export default function ExploreScreen() {
                 <Ionicons name="search" size={18} color={isDark ? '#888' : '#666'} style={styles.searchIcon} />
                 <TextInput
                     style={[styles.input, { color: textColor }]}
-                    placeholder="Search users, bands, venues..."
+                    placeholder="Search bands, venues, shows, gear..."
                     placeholderTextColor={isDark ? '#666' : '#999'}
                     value={query}
-                    onChangeText={handleSearch}
+                    onChangeText={setQuery}
                     autoCorrect={false}
                     autoCapitalize="none"
                     returnKeyType="search"
                 />
-                {query.length > 0 && (
-                    <TouchableOpacity onPress={() => { setQuery(''); setSearchResults([]); }}>
+                {searchLoading ? (
+                    <ActivityIndicator size="small" />
+                ) : query.length > 0 ? (
+                    <TouchableOpacity onPress={() => setQuery('')}>
                         <Ionicons name="close-circle" size={18} color={isDark ? '#888' : '#666'} />
                     </TouchableOpacity>
-                )}
+                ) : null}
             </View>
 
-            {/* Search mode */}
             {query.length > 0 ? (
+                /* Search mode */
                 <>
-                    {searchLoading && <ActivityIndicator style={{ marginTop: 24 }} />}
+                    {__DEV__ && (
+                        <View style={styles.devRow}>
+                            <RankerToggle answered={searchRanker} />
+                        </View>
+                    )}
                     {!searchLoading && searchResults.length === 0 && (
-                        <ThemedText style={styles.empty}>No results for "{query}"</ThemedText>
+                        <ThemedText style={styles.empty}>No results for &quot;{query}&quot;</ThemedText>
                     )}
                     <FlatList
                         data={searchResults}
-                        keyExtractor={item => `${item.accountType}-${item.id}`}
+                        keyExtractor={item => `${item.type}-${item.id}`}
                         renderItem={renderSearchItem}
                         keyboardShouldPersistTaps="handled"
                         contentContainerStyle={{ paddingBottom: 24 }}
@@ -235,122 +383,60 @@ export default function ExploreScreen() {
                 </>
             ) : (
                 /* Discovery mode */
-                <ScrollView
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 40 }}
-                >
-                    {locationLoading ? (
+                <>
+                    <TouchableOpacity
+                        style={[styles.locationBtn, { borderColor }]}
+                        onPress={() => setPickerVisible(true)}
+                        activeOpacity={0.7}
+                    >
+                        <Ionicons name="location-sharp" size={16} color="#4A90D9" style={styles.locationIcon} />
+                        <ThemedText style={styles.locationText} numberOfLines={1}>
+                            {locationLabel ?? 'Choose location'}
+                        </ThemedText>
+                        <Ionicons name="chevron-down" size={16} color={textColor} style={styles.locationChevron} />
+                    </TouchableOpacity>
+
+                    {locationLoading || feedLoading ? (
                         <ActivityIndicator style={{ marginTop: 48 }} />
-                    ) : !hasLocation ? (
+                    ) : sections.length === 0 ? (
                         <ThemedText style={[styles.empty, { marginTop: 40 }]}>
-                            Set a city on your profile to see local discovery.
+                            {feedLocation
+                                ? `Nothing happening in ${feedLocation.city} yet.`
+                                : 'Set a city on your profile to see local discovery.'}
                         </ThemedText>
                     ) : (
-                        <>
-                            {/* Followed Scenes — always shown at top */}
-                            {followedScenes.length > 0 && (
-                                <>
-                                    <ThemedText style={styles.sectionLabel}>FOLLOWING SCENES</ThemedText>
-                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scenesRow}>
-                                        {followedScenes.map(s => (
-                                            <TouchableOpacity
-                                                key={s.id}
-                                                style={[styles.sceneChip, { borderColor }]}
-                                                onPress={() => router.push({ pathname: '/explore/scene', params: { city: s.city, state: s.state } } as any)}
-                                            >
-                                                <ThemedText style={styles.sceneChipCity}>{s.city}</ThemedText>
-                                                <ThemedText style={styles.sceneChipState}>{s.state}</ThemedText>
-                                            </TouchableOpacity>
-                                        ))}
-                                    </ScrollView>
-                                </>
+                        /* The backend decides which sections exist and in what
+                           order -- rails and post grids alike. Nothing here
+                           branches on account type. */
+                        <FlatList
+                            data={sections}
+                            keyExtractor={section => section.key}
+                            renderItem={({ item }) => (
+                                <SectionRail section={item} onSeeMore={handleSeeMore} />
                             )}
-
-                            {/* Discover Scenes */}
-                            {sceneCities.length > 0 && (
-                                <>
-                                    <ThemedText style={styles.sectionLabel}>DISCOVER SCENES</ThemedText>
-                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scenesRow}>
-                                        {sceneCities
-                                            .filter(c => !followedScenes.some(f =>
-                                                f.city.toLowerCase() === c.city.toLowerCase() &&
-                                                f.state.toLowerCase() === c.state.toLowerCase()
-                                            ))
-                                            .slice(0, 10)
-                                            .map(c => (
-                                                <TouchableOpacity
-                                                    key={`${c.city}-${c.state}`}
-                                                    style={[styles.sceneChip, { borderColor }]}
-                                                    onPress={() => router.push({ pathname: '/explore/scene', params: { city: c.city, state: c.state } } as any)}
-                                                >
-                                                    <ThemedText style={styles.sceneChipCity}>{c.city}</ThemedText>
-                                                    <ThemedText style={styles.sceneChipState}>{c.state}</ThemedText>
-                                                </TouchableOpacity>
-                                            ))
-                                        }
-                                    </ScrollView>
-                                </>
-                            )}
-
-                            {/* Location context chip */}
-                            {hasLocation && (
-                                <View style={styles.locationRow}>
-                                    <Ionicons name="location-outline" size={13} color={isDark ? '#888' : '#666'} />
-                                    <ThemedText style={styles.locationLabel}>{locationLabel}</ThemedText>
-                                </View>
-                            )}
-
-                            {hasLocation && (
-                                <>
-                                    {/* USER: Shows → Genre filter → Bands → Venues */}
-                                    {accountType === 'USER' && (
-                                        <>
-                                            <NearbyShowsSection
-                                                city={location.city!}
-                                                state={location.state!}
-                                                onShowPress={(show) => router.push({ pathname: '/show', params: { id: show.id } })}
-                                            />
-                                            <ThemedText style={styles.filterLabel}>FILTER BY GENRE</ThemedText>
-                                            <GenreFilterChips selected={selectedGenres} onToggle={handleGenreToggle} />
-                                            <DiscoverSection title="Bands Near You" items={bandItems} />
-                                            <DiscoverSection title="Venues Near You" items={venueItems} />
-                                        </>
-                                    )}
-
-                                    {/* BAND: Genre filter → Venues → Bands Like You */}
-                                    {accountType === 'BAND' && (
-                                        <>
-                                            <ThemedText style={styles.filterLabel}>FILTER BY GENRE</ThemedText>
-                                            <GenreFilterChips selected={selectedGenres} onToggle={handleGenreToggle} />
-                                            <DiscoverSection
-                                                title={`Venues in ${location.city}`}
-                                                items={venueItems}
-                                            />
-                                            <DiscoverSection title="Bands Like You" items={bandItems} />
-                                        </>
-                                    )}
-
-                                    {/* VENUE: Genre filter → Bands Near You → Shows */}
-                                    {accountType === 'VENUE' && (
-                                        <>
-                                            <ThemedText style={styles.filterLabel}>FILTER BY GENRE</ThemedText>
-                                            <GenreFilterChips selected={selectedGenres} onToggle={handleGenreToggle} />
-                                            <DiscoverSection title="Bands Near You" items={bandItems} />
-                                            <NearbyShowsSection
-                                                city={location.city!}
-                                                state={location.state!}
-                                                onShowPress={(show) => router.push({ pathname: '/show', params: { id: show.id } })}
-                                            />
-                                        </>
-                                    )}
-                                </>
-                            )}
-                        </>
+                            onEndReached={loadMorePosts}
+                            onEndReachedThreshold={0.6}
+                            ListFooterComponent={
+                                loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null
+                            }
+                            keyboardShouldPersistTaps="handled"
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{ paddingBottom: 40 }}
+                        />
                     )}
-                </ScrollView>
+                </>
             )}
 
+            <LocationPickerModal
+                visible={pickerVisible}
+                current={location}
+                suggestions={citySuggestions}
+                history={history}
+                onSelect={handleSelectCity}
+                onUseCurrentLocation={handleUseCurrentLocation}
+                onClearHistory={handleClearHistory}
+                onClose={() => setPickerVisible(false)}
+            />
         </SafeAreaView>
     );
 }
@@ -384,42 +470,27 @@ const styles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
     },
     searchAvatar: { width: 44, height: 44, borderRadius: 22, marginRight: 12 },
+    searchTile: { borderRadius: 8 },
+    devRow: { paddingHorizontal: 16, marginBottom: 4 },
     searchRowText: { flex: 1 },
     searchName: { fontSize: 15, fontWeight: '600' },
     searchSubtitle: { fontSize: 13, opacity: 0.6, marginTop: 1 },
     badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, marginLeft: 8 },
     badgeText: { fontSize: 11, opacity: 0.7 },
     empty: { textAlign: 'center', marginTop: 40, opacity: 0.5, paddingHorizontal: 16 },
-    locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, marginBottom: 16 },
-    locationLabel: { fontSize: 12, opacity: 0.55 },
-    filterLabel: {
-        fontSize: 10,
-        fontWeight: '700',
-        opacity: 0.4,
-        letterSpacing: 0.8,
-        textTransform: 'uppercase',
-        paddingHorizontal: 16,
-        marginBottom: 8,
-    },
-    sectionLabel: {
-        fontSize: 10,
-        fontWeight: '700',
-        opacity: 0.4,
-        letterSpacing: 0.8,
-        textTransform: 'uppercase',
-        paddingHorizontal: 16,
-        marginBottom: 10,
-        marginTop: 4,
-    },
-    scenesRow: { paddingHorizontal: 16, gap: 10, marginBottom: 20 },
-    sceneChip: {
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-        borderRadius: 10,
-        borderWidth: StyleSheet.hairlineWidth,
+    locationBtn: {
+        flexDirection: 'row',
         alignItems: 'center',
-        minWidth: 80,
+        alignSelf: 'flex-start',
+        marginHorizontal: 16,
+        marginBottom: 16,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 20,
+        borderWidth: StyleSheet.hairlineWidth,
+        maxWidth: '90%',
     },
-    sceneChipCity: { fontSize: 13, fontWeight: '700' },
-    sceneChipState: { fontSize: 11, opacity: 0.55 },
+    locationIcon: { marginRight: 6 },
+    locationText: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+    locationChevron: { marginLeft: 6 },
 });

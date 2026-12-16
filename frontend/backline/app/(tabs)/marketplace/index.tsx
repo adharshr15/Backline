@@ -17,7 +17,9 @@ import { getFollowedScenes, getSceneCities, SceneFollow, SceneCity } from '@/ser
 import { ListingCard, useGridTileWidth } from '@/components/listing-card';
 import CreateListingModal from '@/components/profile/create-listing-modal';
 import LocationPickerModal from '@/components/marketplace/location-picker-modal';
-import { getSavedLocation, saveLocation, getHistory, addToHistory, clearHistory, SavedLocation } from '@/utils/marketplace-location';
+import { getSavedLocation, saveLocation, getHistory, addToHistory, clearHistory, SavedLocation } from '@/utils/location-preference';
+
+const LOCATION_SCOPE = 'marketplace' as const;
 
 type KindFilter = 'ALL' | ListingKind;
 
@@ -73,7 +75,7 @@ export default function MarketplaceScreen() {
     useEffect(() => {
         (async () => {
             setLocationLoading(true);
-            const saved = await getSavedLocation();
+            const saved = await getSavedLocation(LOCATION_SCOPE);
             if (saved) {
                 setLocation({ city: saved.city, state: saved.state });
             } else {
@@ -84,17 +86,17 @@ export default function MarketplaceScreen() {
     }, [activeProfile?.city, activeProfile?.state]);
 
     // Load recent-city history once.
-    useEffect(() => { getHistory().then(setHistory); }, []);
+    useEffect(() => { getHistory(LOCATION_SCOPE).then(setHistory); }, []);
 
     // Persist + apply a manual location choice, recording it in history.
     const applyLocation = useCallback((loc: { city: string; state: string | null }) => {
         setLocation(loc);
-        saveLocation(loc);
-        addToHistory(loc).then(setHistory);
+        saveLocation(LOCATION_SCOPE, loc);
+        addToHistory(LOCATION_SCOPE, loc).then(setHistory);
         setPickerVisible(false);
     }, []);
 
-    const handleClearHistory = useCallback(() => { clearHistory(); setHistory([]); }, []);
+    const handleClearHistory = useCallback(() => { clearHistory(LOCATION_SCOPE); setHistory([]); }, []);
 
     // "Use current location" from the picker: re-resolve via GPS and persist.
     const handleUseCurrentLocation = useCallback(async () => {
@@ -161,7 +163,14 @@ export default function MarketplaceScreen() {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: bgColor }]}>
-            <ThemedText style={styles.title}>Marketplace</ThemedText>
+            <View style={styles.titleRow}>
+                <ThemedText style={styles.title}>Marketplace</ThemedText>
+                {activeProfile && (
+                    <TouchableOpacity onPress={() => router.push(tabHref('saved-listings'))} hitSlop={8} activeOpacity={0.7}>
+                        <Ionicons name="heart-outline" size={24} color={textColor} />
+                    </TouchableOpacity>
+                )}
+            </View>
 
             {/* Search bar */}
             <View style={[styles.searchBar, { backgroundColor: isDark ? '#1e1e1e' : '#f0f0f0' }]}>
@@ -272,13 +281,18 @@ export default function MarketplaceScreen() {
 
 const styles = StyleSheet.create({
     container: { flex: 1 },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 8,
+        marginBottom: 16,
+        paddingHorizontal: 16,
+    },
     title: {
         fontSize: 28,
         fontFamily: Fonts?.rounded ?? 'normal',
         fontWeight: '700',
-        marginTop: 8,
-        marginBottom: 16,
-        paddingHorizontal: 16,
     },
     searchBar: {
         flexDirection: 'row',

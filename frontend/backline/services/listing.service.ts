@@ -58,6 +58,7 @@ export interface Listing {
     createdByBand?: ListingOwnerSummary | null;
     createdByVenue?: ListingOwnerSummary | null;
     media?: ListingMedia[];
+    _count?: { saves: number };
     createdAt: string;
 }
 
@@ -204,6 +205,42 @@ export const addListingMedia = async (
 
 export const deleteListingMedia = async (mediaId: string): Promise<void> => {
     await api.delete(`/listings/media/${mediaId}`);
+};
+
+// SAVES — a listing is saved by the active profile (user, band or venue)
+
+export type SaverType = 'USER' | 'BAND' | 'VENUE';
+
+export interface ListingSaveState {
+    saved: boolean;
+    saveCount: number;
+}
+
+export interface SavedListingsPage {
+    items: Listing[];
+    nextCursor: string | null;
+}
+
+export const saveListing = async (id: string, saverType: SaverType, saverId: string): Promise<ListingSaveState> => {
+    const response = await api.post(`/listings/${id}/save`, { saverType, saverId });
+    return response.data;
+};
+
+export const unsaveListing = async (id: string, saverType: SaverType, saverId: string): Promise<ListingSaveState> => {
+    const response = await api.delete(`/listings/${id}/save`, { params: { saverType, saverId } });
+    return response.data;
+};
+
+export const getListingSaveState = async (id: string, saverType: SaverType, saverId: string): Promise<ListingSaveState> => {
+    const response = await api.get(`/listings/${id}/save`, { params: { saverType, saverId } });
+    return response.data;
+};
+
+export const getSavedListings = async (saverType: SaverType, saverId: string, cursor?: string): Promise<SavedListingsPage> => {
+    const params: Record<string, string> = { saverType, saverId };
+    if (cursor) params.cursor = cursor;
+    const response = await api.get('/listings/saved', { params });
+    return response.data;
 };
 
 // Reconcile the full ordered photo set. `order` is a list of `/uploads/...` URLs,

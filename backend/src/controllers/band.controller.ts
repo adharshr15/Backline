@@ -1,26 +1,67 @@
 import 'dotenv/config';
 import { prisma } from '../lib/prisma'
+import { fail } from '../middlewares/error.middleware'
 import { BandRole, InviteStatus } from '../../generated/prisma/client'
 import { Request, Response } from 'express'
 import { AuthRequest } from '../middlewares/auth.middleware';
+import { resolveSceneId, stateSpellings } from '../lib/scenes';
+import { resolveGenreIds, parseBandGenres } from '../lib/genres';
+import { bandGenresSelect, flattenGenres, userPublicSelect } from '../lib/prismaSelects';
+import { clampLimit, parsePage, parseCsv, parseText } from '../lib/query';
 import { request } from 'node:http';
 import fs from 'fs';
 import path from 'path';
 
+/**
+ * GET /bands
+ *
+ * ?search= &city= &state= &sceneSlug= &excludeId= &page= &limit=
+ * ?genre= csv of slugs, display names or aliases (genreSlugs is an alias)
+ *
+ * Response stays a bare array -- several screens bind to it directly.
+ */
 export const getBands = async (req: AuthRequest, res: Response) => {
   try {
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 20;
-    const search = req.query.search as string | undefined;
-    const genre = req.query.genre as string | undefined;
-    const city  = req.query.city  as string | undefined;
-    const state = req.query.state as string | undefined;
+    const page = parsePage(req.query.page);
+    // Was `Number(req.query.limit) || 20` with no ceiling, which made ?limit=999999
+    // a bulk export of the band table.
+    const limit = clampLimit(req.query.limit);
+
+    const search = parseText(req.query.search);
+    const city = parseText(req.query.city);
+    const state = parseText(req.query.state);
+    const sceneSlug = parseText(req.query.sceneSlug);
+    const excludeId = parseText(req.query.excludeId, 64);
+
+    const genreTokens = [
+      ...parseCsv(req.query.genre, 5),
+      ...parseCsv(req.query.genreSlugs, 5),
+    ];
 
     const where: any = { deletedAt: null };
-    if (search) where.name  = { contains: search, mode: 'insensitive' };
-    if (genre)  where.genre = { contains: genre,  mode: 'insensitive' };
-    if (city)   where.city  = { equals:   city,   mode: 'insensitive' };
-    if (state)  where.state = { equals:   state,  mode: 'insensitive' };
+    if (search) where.name = { contains: search, mode: 'insensitive' };
+    if (city) where.city = { equals: city, mode: 'insensitive' };
+    if (state) where.state = { in: stateSpellings(state), mode: 'insensitive' };
+    // The frontend has been sending excludeId all along and it was silently ignored.
+    if (excludeId) where.id = { not: excludeId };
+
+    if (sceneSlug) {
+      const scene = await prisma.scene.findUnique({
+        where: { slug: sceneSlug },
+        select: { id: true },
+      });
+      if (!scene) return res.json([]);
+      where.sceneId = scene.id;
+    }
+
+    if (genreTokens.length) {
+      // Was `where.genre = { contains: genre }` against the free-text column, so
+      // ?genre=Rock also matched every band tagged "Punk Rock". Genre membership
+      // is now an explicit taxonomy decision rather than a substring accident.
+      const genreIds = await resolveGenreIds(genreTokens);
+      if (genreIds.length === 0) return res.json([]);
+      where.genres = { some: { genreId: { in: genreIds } } };
+    }
 
     const bands = await prisma.band.findMany({
       where,
@@ -30,19 +71,24 @@ export const getBands = async (req: AuthRequest, res: Response) => {
       select: {
         id: true,
         name: true,
-        genre: true,
         city: true,
         state: true,
         country: true,
         profileImageUrl: true,
-        createdAt: true
+        // Clients route a row off this; see the same field on GET /venues.
+        accountType: true,
+        createdAt: true,
+        genres: {
+          select: { position: true, genre: { select: { slug: true, name: true } } },
+          orderBy: { position: 'asc' },
+        },
       }
     });
 
-    res.json(bands)
+    res.json(bands.map(b => ({ ...b, genres: b.genres.map(g => g.genre) })))
   } catch (error: any) {
     console.error("Prisma getBands error:", error.message)
-    res.status(500).json({ error: error.message })
+    fail(res, error, "band")
   }
 }
 
@@ -53,9 +99,12 @@ export const getBandById = async (req: AuthRequest, res: Response) => {
     const band = await prisma.band.findUnique({
       where: { id, deletedAt: null },
       include: {
-        members: { include: { user: true } },
+        // Public route: select, never include, on User. `user: true` handed every
+        // member's email and password hash to anyone without a token.
+        members: { include: { user: { select: userPublicSelect } } },
         tours: { include: { tour: true } },
-        shows: { include: { show: { include: { venue: true, tour: true } } } }
+        shows: { include: { show: { include: { venue: true, tour: true } } } },
+        genres: bandGenresSelect,
       }
     })
 
@@ -63,10 +112,10 @@ export const getBandById = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: "Band not found" })
     }
 
-    res.json(band)
+    res.json(flattenGenres(band))
   } catch (error: any) {
     console.error("Prisma getBandById error:", error.message)
-    res.status(500).json({ error: error.message })
+    fail(res, error, "band")
   }
 }
 
@@ -103,13 +152,13 @@ export const getMyShowInvites = async (req: AuthRequest, res: Response) => {
     res.status(200).json(invites);
   } catch (error: any) {
     console.error("Prisma getMyShowInvites error:", error.message);
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };
 
 export const createBand = async (req: AuthRequest, res: Response) => {
   try {
-    const { name, genre, city, state, country, bio, members } = req.body;
+    const { name, city, state, country, bio, members } = req.body;
     const creatorId = req.user?.userId;
 
     const files = req.files as Record<string, Express.Multer.File[]>;
@@ -125,21 +174,33 @@ export const createBand = async (req: AuthRequest, res: Response) => {
     if (!creatorId) return res.status(401).json({ error: "Unauthorized" });
     if (!name) return res.status(400).json({ error: "Band name is required." });
 
+    // Validated before resolveSceneId, which can create a Scene row: a rejected
+    // request must not leave anything behind.
+    const bandGenres = await parseBandGenres(req.body.genres);
+    if (bandGenres.error) return res.status(400).json({ error: bandGenres.error });
+
     const accountType = "BAND";
+
+    // Resolved outside the transaction: it may create a Scene row, and holding
+    // that inside the band transaction would widen the window for a write race.
+    const sceneId = await resolveSceneId({ city, state, country });
 
     const band = await prisma.$transaction(async (tx) => {
       // 1. Create band + creator as member (ONLY ONCE)
       const createdBand = await tx.band.create({
         data: {
           name,
-          genre,
           city,
           state,
           country,
+          sceneId,
           accountType,
           bio,
           profileImageUrl,
           headerImageUrl,
+          ...(bandGenres.genreIds?.length
+            ? { genres: { create: bandGenres.genreIds.map((genreId, position) => ({ genreId, position })) } }
+            : {}),
           members: {
             create: [
               {
@@ -157,6 +218,7 @@ export const createBand = async (req: AuthRequest, res: Response) => {
           },
           tours: { include: { tour: true } },
           shows: { include: { show: true } },
+          genres: bandGenresSelect,
         },
       });
 
@@ -180,10 +242,10 @@ export const createBand = async (req: AuthRequest, res: Response) => {
       return createdBand;
     });
 
-    res.status(201).json(band);
+    res.status(201).json(flattenGenres(band));
   } catch (error: any) {
     console.error("Prisma createBand error:", error.message);
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };
 
@@ -194,10 +256,9 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const { name, genre, city, state, country, bio, updateRole, inviteMemberId, removeMemberId }:
+    const { name, city, state, country, bio, updateRole, inviteMemberId, removeMemberId }:
       {
         name?: string;
-        genre?: string;
         city?: string;
         state?: string;
         country?: string;
@@ -209,16 +270,48 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
 
     const files = req.files as Record<string, Express.Multer.File[]>;
 
+    // Only members may edit the band at all. Without this, any authenticated user
+    // could rewrite any band's name, bio and images.
+    const requesterMembership = await prisma.bandMember.findUnique({
+      where: { userId_bandId: { userId, bandId } }
+    });
+    if (!requesterMembership) {
+      return res.status(403).json({ error: "Not a member of this band" });
+    }
+    const isManager = requesterMembership.role === "MANAGER";
+
+    // Roster changes are manager-only.
+    if ((removeMemberId || inviteMemberId || updateRole) && !isManager) {
+      return res.status(403).json({ error: "Only managers can change the band roster" });
+    }
+
+    // Any member may set genres, like name and bio. Validated before anything is
+    // written, so a bad slug leaves the existing set untouched.
+    const bandGenres = await parseBandGenres(req.body.genres);
+    if (bandGenres.error) return res.status(400).json({ error: bandGenres.error });
+
     const currentBand = await prisma.band.findUnique({ where: { id: bandId } });
+
+    // sceneId must track the band's current city/state. Resolve against the
+    // merged location, since this is a partial update -- passing only `city`
+    // still moves the band to a different scene.
+    const sceneId =
+      city || state || country
+        ? await resolveSceneId({
+            city: city ?? currentBand?.city,
+            state: state ?? currentBand?.state,
+            country: country ?? currentBand?.country,
+          })
+        : undefined;
 
     const updatedBand = await prisma.$transaction(async (tx) => {
       const updateData: any = {};
       if (name) updateData.name = name;
-      if (genre) updateData.genre = genre;
       if (city) updateData.city = city;
       if (state) updateData.state = state;
       if (country) updateData.country = country;
       if (bio) updateData.bio = bio;
+      if (sceneId !== undefined) updateData.sceneId = sceneId;
 
       if (files?.profileImage?.[0]) {
         if (currentBand?.profileImageUrl) {
@@ -237,16 +330,8 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
         updateData.headerImageUrl = `/uploads/${files.headerImage[0].filename}`;
       }
 
-      // Check if requester is a manager
-      const requesterMembership = await tx.bandMember.findUnique({
-        where: { userId_bandId: { userId, bandId } }
-      });
-      const isManager = requesterMembership?.role === "MANAGER" || requesterMembership?.role === "MEMBER";
-
-      // Force remove member if requester is manager
+      // Remove a member (manager-only; checked before the transaction)
       if (removeMemberId) {
-        if (!isManager) throw new Error("Only managers can remove members");
-
         await tx.bandMember.delete({
           where: { userId_bandId: { userId: removeMemberId, bandId } }
         });
@@ -254,8 +339,6 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
 
       // Invite new member if provided
       if (inviteMemberId) {
-        if (!isManager) throw new Error("Only managers can add members");
-
         const existingMember = await tx.bandMember.findUnique({
           where: { userId_bandId: { userId: inviteMemberId, bandId } }
         });
@@ -272,14 +355,23 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
         }
       }
 
-      // Update member's role if provided
+      // Update member's role if provided (manager-only; checked before the transaction)
       if (updateRole) {
-        if (!isManager) throw new Error("Only managers can update roles");
-
         await tx.bandMember.update({
           where: { userId_bandId: { userId: updateRole.userId, bandId } },
           data: { role: updateRole.bandRole }
         });
+      }
+
+      // Replace-the-set semantics, as PUT /users/me/crafts: omitted leaves it
+      // alone, [] clears it, otherwise the given order becomes `position`.
+      if (bandGenres.genreIds) {
+        await tx.bandGenre.deleteMany({ where: { bandId } });
+        if (bandGenres.genreIds.length) {
+          await tx.bandGenre.createMany({
+            data: bandGenres.genreIds.map((genreId, position) => ({ bandId, genreId, position })),
+          });
+        }
       }
 
       const band = await tx.band.update({
@@ -288,12 +380,13 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
         include: {
           members: { include: { user: { select: { name: true, id: true } } } },
           tours: { include: { tour: true } },
-          shows: { include: { show: true } }
+          shows: { include: { show: true } },
+          genres: bandGenresSelect,
         }
       });
 
       return {
-        ...band,
+        ...flattenGenres(band),
         tours: band.tours.map(bt => bt.tour),
         shows: band.shows.map(sb => sb.show)
       };
@@ -304,7 +397,7 @@ export const updateBand = async (req: AuthRequest, res: Response) => {
   } catch (error: any) {
     console.error(error);
     if (error.code === "P2025") return res.status(404).json({ error: "Band not found" });
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };
 
@@ -369,7 +462,7 @@ export const respondToShowInvite = async (req: AuthRequest, res: Response) => {
     res.status(200).json(updatedShow);
   } catch (error: any) {
     console.error("Prisma respondToShowInvite error:", error.message);
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };
 
@@ -428,7 +521,7 @@ export const respondToTourInvite = async (req: AuthRequest, res: Response) => {
     res.status(200).json(updatedTour);
   } catch (error: any) {
     console.error("Prisma respondToTourInvite error:", error.message);
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };
 
@@ -489,6 +582,6 @@ export const deleteBand = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: "Band not found" });
     }
 
-    res.status(500).json({ error: error.message });
+    fail(res, error, "band");
   }
 };

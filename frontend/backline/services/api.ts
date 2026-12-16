@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const BASE_URL = "http://10.245.118.160:3000"
+export const BASE_URL = "http://10.246.73.207:3000"
 
 const api = axios.create({
   baseURL: BASE_URL

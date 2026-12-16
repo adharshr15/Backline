@@ -27,9 +27,13 @@ import {
   formatListingPrice,
   setListingStatus,
   addListingMedia,
+  saveListing,
+  unsaveListing,
+  getListingSaveState,
+  SaverType,
 } from '@/services/listing.service';
 import CreateListingModal from '@/components/profile/create-listing-modal';
-import { getMyConversations, getParticipantProfile, ParticipantType } from '@/services/conversation.service';
+import { getMyConversations, findDirectConversation, ParticipantType } from '@/services/conversation.service';
 
 export default function ListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,21 +50,52 @@ export default function ListingDetailScreen() {
   const [editVisible, setEditVisible] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
-
-  const load = useCallback(() => {
-    if (!id) return;
-    getListingById(id)
-      .then(setListing)
-      .catch(() => setListing(null))
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  useFocusEffect(load);
+  const [saved, setSaved] = useState(false);
+  const [saveCount, setSaveCount] = useState(0);
+  const [saving, setSaving] = useState(false);
 
   const activeProfileType = (
     activeProfile?.accountType === 'BAND' ? 'band' :
     activeProfile?.accountType === 'VENUE' ? 'venue' : 'user'
   ) as 'user' | 'band' | 'venue';
+  const saverType = activeProfileType.toUpperCase() as SaverType;
+
+  const load = useCallback(() => {
+    if (!id) return;
+    getListingById(id)
+      .then(l => { setListing(l); setSaveCount(l._count?.saves ?? 0); })
+      .catch(() => setListing(null))
+      .finally(() => setLoading(false));
+    if (activeProfile) {
+      getListingSaveState(id, saverType, activeProfile.id)
+        .then(s => { setSaved(s.saved); setSaveCount(s.saveCount); })
+        .catch(() => {});
+    }
+  }, [id, activeProfile?.id, saverType]);
+
+  useFocusEffect(load);
+
+  // Optimistic toggle; server response is authoritative, revert on failure
+  const handleToggleSave = async () => {
+    if (!activeProfile || !listing || saving) return;
+    const next = !saved;
+    setSaving(true);
+    setSaved(next);
+    setSaveCount(c => c + (next ? 1 : -1));
+    try {
+      const res = next
+        ? await saveListing(listing.id, saverType, activeProfile.id)
+        : await unsaveListing(listing.id, saverType, activeProfile.id);
+      setSaved(res.saved);
+      setSaveCount(res.saveCount);
+    } catch (err: any) {
+      setSaved(!next);
+      setSaveCount(c => c + (next ? -1 : 1));
+      Alert.alert('Error', err.response?.data?.error || 'Failed to update saved listing');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const isOwner = !!activeProfile && !!listing && (
     listing.createdByUserId === activeProfile.id ||
@@ -76,9 +111,7 @@ export default function ListingDetailScreen() {
     const recipientType = ownerInfo.type.toUpperCase() as ParticipantType;
     try {
       const convs = await getMyConversations(senderType, activeProfile.id);
-      const existing = convs.find(c =>
-        c.participants.some(p => getParticipantProfile(p)?.id === ownerInfo.owner.id)
-      );
+      const existing = findDirectConversation(convs, activeProfile.id, ownerInfo.owner.id);
       if (existing) {
         router.push({
           pathname: tabHref(`messages/${existing.id}`),
@@ -191,7 +224,13 @@ export default function ListingDetailScreen() {
           <Ionicons name="chevron-back" size={24} color={borderColor} />
         </TouchableOpacity>
         <ThemedText style={styles.headerTitle}>Listing</ThemedText>
-        <View style={styles.headerSpacer} />
+        {activeProfile && !isOwner ? (
+          <TouchableOpacity onPress={handleToggleSave} style={styles.closeBtn} hitSlop={8} disabled={saving}>
+            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={22} color={saved ? '#4A90D9' : borderColor} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, showFooter && { paddingBottom: 80 }]}>
@@ -241,6 +280,12 @@ export default function ListingDetailScreen() {
               </View>
             )}
           </View>
+          {saveCount > 0 && (
+            <View style={styles.saveRow}>
+              <Ionicons name="heart" size={12} color={borderColor} style={{ opacity: 0.5 }} />
+              <ThemedText style={styles.saveCountText}>{saveCount} {saveCount === 1 ? 'save' : 'saves'}</ThemedText>
+            </View>
+          )}
         </View>
 
         {listing.category ? (
@@ -412,6 +457,8 @@ const styles = StyleSheet.create({
   kindChip: { backgroundColor: '#2a2a2a', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
   tradeChip: { backgroundColor: '#282828' },
   kindChipText: { color: '#fff', fontSize: 9, fontWeight: '700', letterSpacing: 0.6 },
+  saveRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 },
+  saveCountText: { fontSize: 12, opacity: 0.5 },
   label: { fontSize: 10, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', opacity: 0.4, marginBottom: 2 },
   value: { fontSize: 15, fontWeight: '500' },
   description: { fontSize: 14, opacity: 0.75, lineHeight: 21 },

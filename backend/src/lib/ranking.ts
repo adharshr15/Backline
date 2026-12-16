@@ -1,5 +1,5 @@
 /**
- * Client for the learned-ranking service (ranking/service in this repo).
+ * Client for the learned-ranking service (ranking/backline_rank/api in this repo).
  *
  * The service is an optimisation, never a dependency: every call returns null
  * when RANKING_URL is unset, the service errors, answers slowly, or answers with

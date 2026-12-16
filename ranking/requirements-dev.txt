@@ -1,0 +1,5 @@
+# Training, labeling and tests.
+-r requirements.txt
+anthropic>=0.60
+ranx
+pytest

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from backline_rank.corpus import build_docs
 from backline_rank.text import fold
-from data_gen import gen_queries as gq
+from backline_rank.labeling import gen_queries as gq
 from tests.test_search_corpus import CITIES, ENTITIES, GENRES
 
 NOW = datetime(2026, 11, 9, 18, tzinfo=timezone.utc)

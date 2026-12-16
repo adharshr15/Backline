@@ -14,8 +14,8 @@ dropped, so descriptive queries cannot be solved by name matching alone.
 Each query also gets a viewer (a user, local to the seed 70% of the time) for the
 personalization features, and a 60/20/20 train/val/test split stratified by intent.
 
-    python -m data_gen.gen_queries                 # 600 queries via the Claude Code CLI
-    python -m data_gen.gen_queries --mode api      # via ANTHROPIC_API_KEY instead
+    python -m backline_rank.labeling.gen_queries                 # 600 queries via the Claude Code CLI
+    python -m backline_rank.labeling.gen_queries --mode api      # via ANTHROPIC_API_KEY instead
 """
 from __future__ import annotations
 

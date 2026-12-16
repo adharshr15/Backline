@@ -7,11 +7,11 @@ appended to data/text_cache.jsonl, keyed by entity id; `npm run seed:research` t
 applies them when loading the database. Entities already in the cache are skipped,
 so the script is resumable and re-running it costs nothing.
 
-    python -m data_gen.gen_text --estimate               # count requests, no API calls
-    python -m data_gen.gen_text --mode sync --limit 20   # quick look at a few per kind
-    python -m data_gen.gen_text                          # everything, via Message Batches (50% cheaper)
-    python -m data_gen.gen_text --resume                 # collect a batch submitted earlier
-    python -m data_gen.gen_text --mode cli               # via Claude Code + claude.ai login, no API key
+    python -m backline_rank.labeling.gen_text --estimate               # count requests, no API calls
+    python -m backline_rank.labeling.gen_text --mode sync --limit 20   # quick look at a few per kind
+    python -m backline_rank.labeling.gen_text                          # everything, via Message Batches (50% cheaper)
+    python -m backline_rank.labeling.gen_text --resume                 # collect a batch submitted earlier
+    python -m backline_rank.labeling.gen_text --mode cli               # via Claude Code + claude.ai login, no API key
 
 API modes read credentials from the environment (ANTHROPIC_API_KEY or an `ant auth login`
 profile). --mode cli shells out to `claude -p` (found on PATH, in the VS Code extension,
@@ -30,7 +30,7 @@ from pathlib import Path
 
 from .llm import CliError, cli_argv, find_claude_cli, parse_cli_json
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+DATA = Path(__file__).resolve().parents[2] / "data"
 ENTITIES = DATA / "entities.jsonl"
 CACHE = DATA / "text_cache.jsonl"
 BATCH_STATE = DATA / "gen_text_batches.json"

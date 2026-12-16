@@ -1,7 +1,7 @@
 import json
 from types import SimpleNamespace
 
-from data_gen import gen_text as g
+from backline_rank.labeling import gen_text as g
 
 BAND = {"kind": "BAND", "id": "rs_b_1", "city": "houston", "genres": ["shoegaze"], "popularity": 3.1, "name": "Tmpl", "bio": "x"}
 SHOW = {"kind": "SHOW", "id": "rs_s_1", "city": "austin", "status": "CONFIRMED",

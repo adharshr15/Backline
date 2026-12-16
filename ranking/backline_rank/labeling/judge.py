@@ -4,9 +4,9 @@ Unlike query generation, the judge sees each candidate's full public profile,
 including its name. Labels are appended to data/judgments.jsonl as they arrive, so
 the run is resumable and only new pool entries are ever judged.
 
-    python -m data_gen.judge                    # Claude Code CLI (claude.ai login)
-    python -m data_gen.judge --mode api         # Messages API instead
-    python -m data_gen.judge --limit 30         # 30 pending queries across splits x intents (spot check)
+    python -m backline_rank.labeling.judge                    # Claude Code CLI (claude.ai login)
+    python -m backline_rank.labeling.judge --mode api         # Messages API instead
+    python -m backline_rank.labeling.judge --limit 30         # 30 pending queries across splits x intents (spot check)
 """
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None, help="judge at most this many pending queries")
     args = ap.parse_args(argv)
     if not POOL.exists():
-        print(f"{POOL} is missing: run `python -m data_gen.pool` first.", file=sys.stderr)
+        print(f"{POOL} is missing: run `python -m backline_rank.labeling.pool` first.", file=sys.stderr)
         return 1
     queries = {q["qid"]: q for q in load_jsonl(QUERIES)}
     by_key = {d.key: d for d in load_corpus()}

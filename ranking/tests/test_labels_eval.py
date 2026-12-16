@@ -5,7 +5,7 @@ import pytest
 
 from backline_rank import metrics
 from backline_rank.systems import rrf
-from data_gen import judge, pool
+from backline_rank.labeling import judge, pool
 from tests.test_gen_queries import DOCS
 
 QUERIES = [{"qid": "q0", "query": "mohawk ghost", "intent": "name", "seed": "band:b1", "source": "template",

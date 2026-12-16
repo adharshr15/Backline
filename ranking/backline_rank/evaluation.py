@@ -1,7 +1,7 @@
 """Search metrics for every baseline (and any saved run) against the judged pool.
 
-    python -m eval.search_eval                      # test split
-    python -m eval.search_eval --split all --runs legacy.json
+    python -m backline_rank.evaluation                      # test split
+    python -m backline_rank.evaluation --split all --runs legacy.json
 
 Writes results/search_<split>.csv (one row per system x intent, plus "all").
 """
@@ -18,7 +18,7 @@ from backline_rank import metrics
 from backline_rank.corpus import load_corpus, load_jsonl
 from backline_rank.retrieval.embed import EmbeddingIndex
 from backline_rank.systems import Systems
-from data_gen.judge import JUDGMENTS, QUERIES, qrels as to_qrels
+from backline_rank.labeling.judge import JUDGMENTS, QUERIES, qrels as to_qrels
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 COLUMNS = ["system", "intent", "n", "ndcg@10", "mrr", "recall@50", "judged@10"]

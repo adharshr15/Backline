@@ -1,7 +1,7 @@
 """Backline ranking service. Returns ranked (type, id, score) only; the Express backend
 authenticates, authorizes, re-checks visibility and hydrates. Bind it to localhost.
 
-    uvicorn service.app:create_default --factory --port 8700
+    uvicorn backline_rank.api.app:create_default --factory --port 8700
     RANKING_EMBED=0 ...   # skip MiniLM (faster start; semantic features become missing)
 
 Endpoints
@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from backline_rank.serving import FeedRanker, SearchRanker
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PROFILE = Literal["user", "band", "venue"]
 DOC_TYPE = Literal["user", "band", "venue", "show", "listing"]
 KEY_PATTERN = r"^(post|show):[A-Za-z0-9_-]{1,64}$"

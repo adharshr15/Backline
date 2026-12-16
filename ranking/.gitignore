@@ -1,22 +1,13 @@
-# Generated corpus, logs and model artifacts are rebuilt from scripts.
-# text_cache.jsonl is the exception: LLM output is not reproducible, so keep it.
+# Corpus exports, caches and trained models are rebuilt from scripts.
 data/*
-!data/README.md
 !data/text_cache.jsonl
-models/
-results/*.tmp
-__pycache__/
-.pytest_cache/
-.venv/
-# LLM-made evaluation inputs are not reproducible: keep them in git.
+# LLM-made labels are not reproducible: keep them in git.
 !data/queries.jsonl
 !data/pool.json
 !data/judgments.jsonl
-!data/hand_sample.json
-!data/hand_labels.jsonl
-results/*
-!results/*.csv
-data-variants/
-!results/run_*.json
-!results/latency.csv
-!results/report/
+models/
+results/
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/

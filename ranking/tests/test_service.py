@@ -10,7 +10,7 @@ from backline_rank.feed.world import World
 from backline_rank.serving import FeedRanker, SearchRanker
 from backline_rank.signals import Signals
 from backline_rank.systems import Systems
-from service.app import create_app
+from backline_rank.api.app import create_app
 from tests import test_feed as tf
 from tests.test_gen_queries import DOCS
 from tests.test_search_corpus import CITIES

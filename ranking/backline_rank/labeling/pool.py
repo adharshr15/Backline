@@ -3,8 +3,8 @@ the query's seed entity. Pools only grow -- re-running with a new system (e.g. t
 legacy Express ranker once the database is up, or a trained LTR model) appends its
 unseen results, and judge.py labels only what is new.
 
-    python -m data_gen.pool                     # all offline baselines, depth 30
-    python -m data_gen.pool --runs legacy.json  # add a saved run {qid: [keys]} too
+    python -m backline_rank.labeling.pool                     # all offline baselines, depth 30
+    python -m backline_rank.labeling.pool --runs legacy.json  # add a saved run {qid: [keys]} too
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-embed", action="store_true")
     args = ap.parse_args(argv)
     if not QUERIES.exists():
-        print(f"{QUERIES} is missing: run `python -m data_gen.gen_queries` first.", file=sys.stderr)
+        print(f"{QUERIES} is missing: run `python -m backline_rank.labeling.gen_queries` first.", file=sys.stderr)
         return 1
     queries = load_jsonl(QUERIES)
     docs = load_corpus()

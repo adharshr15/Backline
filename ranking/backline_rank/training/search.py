@@ -4,9 +4,9 @@ Training rows are every judged (query, doc) pair of the train split. Evaluation 
 the first-stage candidates (BM25F top 100 + trigram top 50 + MiniLM top 50) of each
 val/test query; unjudged candidates count as non-relevant in the metrics.
 
-    python -m train.search                 # tune on val, report on test, write results/ and models/
-    python -m train.search --no-embed      # skip MiniLM (faster; drops the semantic group)
-    python -m train.search --skip-ablation
+    python -m backline_rank.training.search                 # tune on val, report on test, write results/ and models/
+    python -m backline_rank.training.search --no-embed      # skip MiniLM (faster; drops the semantic group)
+    python -m backline_rank.training.search --skip-ablation
 
 Outputs
     results/ltr_test.csv        baselines + lambdamart / pointwise / ranksvm, per intent
@@ -34,10 +34,10 @@ from backline_rank.retrieval.candidates import candidates
 from backline_rank.retrieval.embed import EmbeddingIndex
 from backline_rank.signals import Signals
 from backline_rank.systems import Systems
-from data_gen.judge import JUDGMENTS, QUERIES, qrels as to_qrels
-from eval.search_eval import COLUMNS, evaluate
+from backline_rank.labeling.judge import JUDGMENTS, QUERIES, qrels as to_qrels
+from backline_rank.evaluation import COLUMNS, evaluate
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS, MODELS = ROOT / "results", ROOT / "models"
 GRID = {"num_leaves": [15, 31, 63], "learning_rate": [0.03, 0.1], "min_child_samples": [10, 30]}
 

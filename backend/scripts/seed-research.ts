@@ -17,7 +17,7 @@
 //   interactions.jsonl   the timestamped interaction log (training data)
 //   taste_profiles.json  hidden ground truth -- rankers must never read it
 //   genres.json, cities.json  lookups for the search corpus
-// If <out>/text_cache.jsonl exists (written by ranking/data_gen/gen_text.py), its
+// If <out>/text_cache.jsonl exists (written by ranking/backline_rank/labeling/gen_text.py), its
 // LLM-written names, bios, notes and descriptions replace the templated text.
 import dotenv from 'dotenv';
 import fs from 'node:fs';

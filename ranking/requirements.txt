@@ -1,15 +1,9 @@
-# Phase 1 (data generation)
-anthropic>=0.60
-# Later phases
+# Runtime: the ranking API (backline_rank.api).
 numpy
 scipy
 scikit-learn
 lightgbm
 implicit
 sentence-transformers
-ranx
-psycopg[binary]
 fastapi
 uvicorn
-pytest
-matplotlib

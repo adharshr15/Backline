@@ -8,8 +8,8 @@ RSVPs/reposts (shows) it within the next 14 days.
     training weights decay with window age (1, 0.8, 0.64); 20% of training users are
     also added "cold" (history hidden) so the model learns the no-history case.
 
-    python -m train.feed
-    python -m train.feed --data ../alt-corpus   # robustness: another generator setting
+    python -m backline_rank.training.feed
+    python -m backline_rank.training.feed --data DIR --tag TAG    # train on another corpus export
 
 Outputs results/feed_test.csv, results/feed_importance.csv, models/feed_lgbm.txt.
 """
@@ -36,7 +36,7 @@ from backline_rank.feed.features import COL, FEATURES, explore_candidate, featur
 from backline_rank.feed.world import World
 from backline_rank.ltr import LGB_DEFAULTS
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS, MODELS = ROOT / "results", ROOT / "models"
 HORIZON = timedelta(days=14)
 TRAIN_OFFSETS, VAL_OFFSET, TEST_OFFSET = (42, 56, 70), 28, 14
@@ -158,7 +158,7 @@ def score(runs: dict[str, list[list[str]]], evals: list[UserEval], state, subset
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, default=DATA)
-    ap.add_argument("--tag", default="", help="suffix for result files (robustness runs)")
+    ap.add_argument("--tag", default="", help="suffix for result files and model files")
     args = ap.parse_args(argv)
     world = World.load(args.data)
     rng = random.Random(670)

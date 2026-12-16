@@ -20,7 +20,7 @@ import {
 } from "./helpers";
 
 /**
- * The learned rankers (ranking/service) behind GET /search and GET /feed.
+ * The learned rankers (ranking/backline_rank/api) behind GET /search and GET /feed.
  *
  * The service only returns ranked (type, id, score); Express must keep every
  * visibility rule, hydrate with its own selects, and fall back to the heuristic

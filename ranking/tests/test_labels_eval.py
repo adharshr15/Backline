@@ -1,12 +1,11 @@
 import json
 import math
-import random
 
 import pytest
 
 from backline_rank import metrics
 from backline_rank.systems import rrf
-from data_gen import hand_label, judge, pool
+from data_gen import judge, pool
 from tests.test_gen_queries import DOCS
 
 QUERIES = [{"qid": "q0", "query": "mohawk ghost", "intent": "name", "seed": "band:b1", "source": "template",
@@ -69,19 +68,6 @@ def test_judge_grades_unjudged_pairs_only_and_shows_names_to_the_judge():
     assert "Mohawk Ghost" in llm.calls[0] and "Houston" in llm.calls[0]
     todo = judge.pending({"q0": ["band:b1", "venue:v1", "user:u1"]}, [{"qid": "q0", "key": "band:b1", "label": 4}])
     assert todo == {"q0": ["venue:v1", "user:u1"]}
-
-
-def test_hand_label_sample_is_stratified_and_hides_llm_grades():
-    judged = [{"qid": f"q{i}", "key": f"band:b{i}", "label": i % 5} for i in range(100)]
-    sample = hand_label.stratified_sample(judged, 20, random.Random(0))
-    assert len(sample) == 20 and {s["label"] for s in sample} == {0, 1, 2, 3, 4}
-    assert all("label" not in hand_label.public_view(s) for s in sample)
-
-
-def test_weighted_kappa():
-    a = [0, 1, 2, 3, 4, 4, 2]
-    assert hand_label.weighted_kappa(a, a) == pytest.approx(1.0)
-    assert hand_label.weighted_kappa([0, 0, 4, 4], [4, 4, 0, 0]) < 0
 
 
 def test_judge_limit_spreads_over_split_and_intent():

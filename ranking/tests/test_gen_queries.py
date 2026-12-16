@@ -74,10 +74,10 @@ def test_build_assigns_unique_ids_local_viewers_and_stratified_splits():
 
 
 def test_regenerating_queries_retires_labels_that_reference_old_qids(tmp_path):
-    for name in ("pool.json", "judgments.jsonl", "hand_sample.json", "hand_labels.jsonl"):
+    for name in ("pool.json", "judgments.jsonl"):
         (tmp_path / name).write_text("x")
     (tmp_path / "queries.jsonl").write_text("old")
     moved = gq.retire_labels(tmp_path)
-    assert not any((tmp_path / n).exists() for n in ("pool.json", "judgments.jsonl", "hand_sample.json", "hand_labels.jsonl"))
+    assert not any((tmp_path / n).exists() for n in ("pool.json", "judgments.jsonl"))
     assert moved is not None and (moved / "judgments.jsonl").read_text() == "x" and (moved / "queries.jsonl").exists()
     assert gq.retire_labels(tmp_path) is None  # nothing left to retire

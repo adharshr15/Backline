@@ -236,7 +236,7 @@ def build_queries(docs: list[SearchDoc], llm, counts: dict[str, int] = COUNTS, s
     return [{k: q[k] for k in ("qid", "query", "intent", "seed", "source", "viewer", "split")} for q in queries]
 
 
-DEPENDENT = ("queries.jsonl", "pool.json", "judgments.jsonl", "hand_sample.json", "hand_labels.jsonl")
+DEPENDENT = ("queries.jsonl", "pool.json", "judgments.jsonl")
 
 
 def retire_labels(data_dir: Path = DATA) -> Path | None:
